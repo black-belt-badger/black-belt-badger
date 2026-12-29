@@ -2,6 +2,10 @@
 
 Black Belt Badger is the public home for **Requirements Management** across our projects. We are building a Software Factory and testing it in engineering work across BBB projects. Our aim is for another team to be able to replay a real decision, inspect the evidence and judge which practices to adopt. The [Requirements Management design](docs/requirements-management.md) traces a changed obligation from its source to the evidence a package user can inspect. The [adversarial review](docs/requirements-management-review.md) asks how much of that approach earns its place in a Haskell package. [Software Factory mandate](https://github.com/black-belt-badger/black-belt-badger/issues/2) · [Project board](https://github.com/orgs/black-belt-badger/projects/21)
 
+## Contributing
+
+Use the [maintainer, delegation and review policy](docs/maintainer-policy.md) to decide what you can do within an assignment, who owns a change in direction, and what evidence to bring to a release decision.
+
 ## Start with a question that can change the answer
 
 For each requirement, ask the owner for a goal, an example and a boundary case. Have an independent reader predict the boundary result before seeing the implementation. If two readings predict different outcomes, record the owner’s decision, the stable requirement ID, its scope and the revision it supersedes. An agent can propose wording, write a model and investigate a disagreement. A change to what was promised needs an explicit decision.
