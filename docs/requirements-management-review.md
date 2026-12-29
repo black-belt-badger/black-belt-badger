@@ -2,6 +2,8 @@
 
 **Research note · 29 December 2026 · [BBB #64](https://github.com/black-belt-badger/black-belt-badger/issues/64)**
 
+**30 December 2026 decision pointer.** The maintainer subsequently selected SEC/EDGAR. In the history example below, “complete history” means successful traversal of the issuer’s advertised files. The trial and crossover comparison below describe the 29 December proposal. The four accepted decisions, including the clarified record lifecycle and release gate, govern the pilot. [Current decisions and status](https://github.com/black-belt-badger/black-belt-badger/issues/66)
+
 A contributor changes an internal helper, moves a declaration, then discovers that a caller relied on the old behavior. How quickly can one maintainer tell which change broke the caller, reproduce the failure and ship a repair?
 
 For this review, **Anarchitecture / Dev-as-ops** means one developer can try a design, break it, observe the consequences and operate the fix through GitHub and Hackage. The [BBB design under review](https://github.com/black-belt-badger/black-belt-badger/blob/628bb3179a3375540cfd44381caf4b13d72d3e70/docs/requirements-management.md) tries to make that work intelligible to the next reader. Its largest risk is making every experiment pay for the most demanding release claim.

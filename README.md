@@ -1,6 +1,6 @@
 # Black Belt Badger
 
-Black Belt Badger is the public home for **Requirements Management** across our projects. We are building a Software Factory and testing it in engineering work across BBB projects. Our aim is for another team to be able to replay a real decision, inspect the evidence and judge which practices to adopt. The [Requirements Management design](docs/requirements-management.md) traces a changed obligation from its source to the published project view. The [adversarial review](docs/requirements-management-review.md) asks how much of that approach earns its place in a Haskell package. [Software Factory mandate](https://github.com/black-belt-badger/black-belt-badger/issues/2) · [Project board](https://github.com/orgs/black-belt-badger/projects/21)
+Black Belt Badger is the public home for **Requirements Management** across our projects. We are building a Software Factory and testing it in engineering work across BBB projects. Our aim is for another team to be able to replay a real decision, inspect the evidence and judge which practices to adopt. The [Requirements Management design](docs/requirements-management.md) traces a changed obligation from its source to the evidence a package user can inspect. The [adversarial review](docs/requirements-management-review.md) asks how much of that approach earns its place in a Haskell package. [Software Factory mandate](https://github.com/black-belt-badger/black-belt-badger/issues/2) · [Project board](https://github.com/orgs/black-belt-badger/projects/21)
 
 ## Start with a question that can change the answer
 
@@ -19,17 +19,19 @@ A project owns its contracts, code, tests and deployment configuration. BBB owns
 
 **Event sourcing** suggests keeping the decision history. A reader should be able to recover the promise that applied to a particular release. **CQRS** separates changing that promise at its source from querying a read model such as a traceability table or diagram. **Polyglot persistence** lets different representations answer different questions from the same pinned evidence. The first experiment can use Git and manifests. A journal or query database can earn its place later through a concrete need.
 
-- **Repository.** Version regenerated documentation, formal extracts, diagrams and their provenance under `derived/repo/`. Record the source inputs, configuration and generator version. Rebuild them in CI and surface stale evidence, deleted edges and unresolved disagreements.
-- **Project.** Pin the exact member repositories and evidence manifests. Version the cross-repository view under `derived/project/` and publish the verified project revision to its Pages site. A library and two demos can share a page while each demo retains its own dependency pin.
+- **Repository.** Version regenerated documentation, formal extracts, diagrams and their provenance under `derived/` in each pilot repository. Record the source inputs, configuration and generator version. Rebuild them in CI and surface stale evidence, deleted edges and unresolved disagreements.
+- **Release.** Check navigation from the exact unpacked archive and from the anonymously hosted documentation. Family views and Pages are options for a later decision.
 - **Downstream application.** Document the application’s own behavior and reference dependencies at the versions it consumes. A private application keeps its topology and traces within its own publication boundary.
 
 The human reader is also a read model. An explanation can omit enough detail to be useful and still go stale. The *lens* analogy gives us a practical test: ask for a focused change, read back its effect, and exercise a neighboring behavior that should survive. Record which revision informed the reader’s prediction. If the meaning of “accepted” changes from “validated” to “durably recorded,” revisit the prediction even if the summary still looks the same.
+
+In the [accepted SEC/EDGAR handoff](https://github.com/black-belt-badger/black-belt-badger/issues/70#issuecomment-8202899576), the next real pass tests its predecessor. The reader records a prediction before replay, then records detections, misses, repairs and cost. The pilot has yet to measure the benefit.
 
 One proposed reader exercise is to give two people the same change, one with the source and one with the generated view. Before running it, ask each to predict a distinguishing result, name an assumption and say which observation would overturn the prediction. Record an explicit “unknown” separately from a confident wrong answer. Repeat after changing a dependency while leaving the summary text alone. This tests how well the documentation communicates the consequences of a change.
 
 ## Worked example · Hekate Portable
 
-[Hekate #22](https://github.com/black-belt-badger/hekate/issues/22) defers the library experiment. The first end-to-end trial will use a smaller repository, to be selected after simplification.
+[Hekate #22](https://github.com/black-belt-badger/hekate/issues/22) defers the library experiment. SEC/EDGAR is the first pilot. Implementation waits for the current [SEC/EDGAR release decision](https://github.com/black-belt-badger/sec-edgar-client/issues/45) and [Ollama release decision](https://github.com/black-belt-badger/ollama-api/issues/167) to settle and for the selected release evidence to be pinned.
 
 **Which integer did we validate?** Hekate accepts arbitrary-precision input and stores an accepted value in a narrower representation. The pilot proposes two obligations. **HK-PORT-01** accepts exactly the inclusive range from −9,007,199,254,740,991 to +9,007,199,254,740,991. **HK-PORT-02** says that reading back an accepted value returns the original integer. [Hekate #22](https://github.com/black-belt-badger/hekate/issues/22) · [Pinned implementation](https://github.com/black-belt-badger/hekate/blob/d3514a7db9d3cca29e6c64786544ecc51ba29cb0/packages/hekate-shared/src/Hekate/Contract.hs#L24-L54)
 
