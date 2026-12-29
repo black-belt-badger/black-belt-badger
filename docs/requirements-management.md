@@ -1,6 +1,6 @@
 # Requirements Management
 
-**Design for the first pilot.** A reader should be able to ask “What did we promise at this revision, what did we observe, and which questions remain open?” BBB owns the shared design. Each project owns its requirements and release decisions. Hekate #22 is the first worked example. Its implementation and verification remain with Hekate. [Software Factory mandate](https://github.com/black-belt-badger/black-belt-badger/issues/2) · [Portable pilot](https://github.com/black-belt-badger/hekate/issues/22)
+**Proposed design.** A reader should be able to ask “What did we promise at this revision, what did we observe, and which questions remain open?” BBB owns the shared design. Each project owns its requirements and release decisions. Hekate #22 supplies a worked example. The library experiment is deferred. Selection of a smaller repository for the first end-to-end trial remains open. See the [adversarial review](requirements-management-review.md) for the comparison with existing practice. [Software Factory mandate](https://github.com/black-belt-badger/black-belt-badger/issues/2) · [Portable pilot](https://github.com/black-belt-badger/hekate/issues/22)
 
 ## Write the obligation where it is owned
 

@@ -1,12 +1,12 @@
 # Black Belt Badger
 
-Black Belt Badger is the public home for **Requirements Management** across our projects. We are building a Software Factory and testing it in engineering work across BBB projects. Our aim is for another team to be able to replay a real decision, inspect the evidence and judge which practices to adopt. The [Requirements Management design](docs/requirements-management.md) traces a changed obligation from its source to the published project view. Hekate is the first planned trial. [Software Factory mandate](https://github.com/black-belt-badger/black-belt-badger/issues/2) · [Project board](https://github.com/orgs/black-belt-badger/projects/21)
+Black Belt Badger is the public home for **Requirements Management** across our projects. We are building a Software Factory and testing it in engineering work across BBB projects. Our aim is for another team to be able to replay a real decision, inspect the evidence and judge which practices to adopt. The [Requirements Management design](docs/requirements-management.md) traces a changed obligation from its source to the published project view. The [adversarial review](docs/requirements-management-review.md) asks how much of that approach earns its place in a Haskell package. [Software Factory mandate](https://github.com/black-belt-badger/black-belt-badger/issues/2) · [Project board](https://github.com/orgs/black-belt-badger/projects/21)
 
 ## Start with a question that can change the answer
 
 For each requirement, ask the owner for a goal, an example and a boundary case. Have an independent reader predict the boundary result before seeing the implementation. If two readings predict different outcomes, record the owner’s decision, the stable requirement ID, its scope and the revision it supersedes. An agent can propose wording, write a model and investigate a disagreement. A change to what was promised needs an explicit decision.
 
-A project owns its contracts, code, tests and deployment configuration. BBB owns the shared method and decisions that span projects. For the Haskell pilot, the plan is to keep an EARS sentence (a structured statement of expected behavior), its independently written Quint obligation, the Liquid Haskell refinement and the function together at the owning declaration. Extract the EARS index and Quint text from that revision. Review the theorem and its assumptions before interpreting a passing proof.
+A project owns its contracts, code, tests and deployment configuration. BBB owns the shared method and decisions that span projects. The Hekate experiment proposes keeping an EARS sentence (a structured statement of expected behavior), its independently written Quint obligation, the Liquid Haskell refinement and the function together at the owning declaration. Extract the EARS index and Quint text from that revision. Review the theorem and its assumptions before interpreting a passing proof.
 
 | Question a reader can ask | Evidence to show |
 |---|---|
@@ -27,7 +27,9 @@ The human reader is also a read model. An explanation can omit enough detail to 
 
 One proposed reader exercise is to give two people the same change, one with the source and one with the generated view. Before running it, ask each to predict a distinguishing result, name an assumption and say which observation would overturn the prediction. Record an explicit “unknown” separately from a confident wrong answer. Repeat after changing a dependency while leaving the summary text alone. This tests how well the documentation communicates the consequences of a change.
 
-## First planned worked example · Hekate Portable
+## Worked example · Hekate Portable
+
+[Hekate #22](https://github.com/black-belt-badger/hekate/issues/22) defers the library experiment. The first end-to-end trial will use a smaller repository, to be selected after simplification.
 
 **Which integer did we validate?** Hekate accepts arbitrary-precision input and stores an accepted value in a narrower representation. The pilot proposes two obligations. **HK-PORT-01** accepts exactly the inclusive range from −9,007,199,254,740,991 to +9,007,199,254,740,991. **HK-PORT-02** says that reading back an accepted value returns the original integer. [Hekate #22](https://github.com/black-belt-badger/hekate/issues/22) · [Pinned implementation](https://github.com/black-belt-badger/hekate/blob/d3514a7db9d3cca29e6c64786544ecc51ba29cb0/packages/hekate-shared/src/Hekate/Contract.hs#L24-L54)
 
