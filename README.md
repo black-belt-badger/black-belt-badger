@@ -1,6 +1,6 @@
 # Black Belt Badger
 
-Black Belt Badger is the public home for **Requirements Management** across our projects. We are building a Software Factory and testing it in Marek’s engineering work. Our aim is for another team to be able to replay a real decision, inspect the evidence and judge which practices to adopt. This README describes the plan. Hekate is the first planned trial. [Software Factory mandate](https://github.com/black-belt-badger/black-belt-badger/issues/2) · [Project board](https://github.com/orgs/black-belt-badger/projects/21)
+Black Belt Badger is the public home for **Requirements Management** across our projects. We are building a Software Factory and testing it in engineering work across BBB projects. Our aim is for another team to be able to replay a real decision, inspect the evidence and judge which practices to adopt. This README describes the plan. Hekate is the first planned trial. [Software Factory mandate](https://github.com/black-belt-badger/black-belt-badger/issues/2) · [Project board](https://github.com/orgs/black-belt-badger/projects/21)
 
 ## Start with a question that can change the answer
 
