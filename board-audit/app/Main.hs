@@ -1,5 +1,6 @@
 module Main (main) where
 
+import Collector (installCancellation, requestSeconds)
 import Audit (audit)
 import Control.Monad.IO.Class (liftIO)
 import Control.Monad.Except (runExceptT, throwError)
@@ -27,9 +28,12 @@ main = do
       run file $ \_ _ -> do
         index <- liftIO $ atomicModifyIORef' next (\i -> (i+1, i))
         liftIO $ BS.readFile (directory </> printf "%02d.json" index)
-    ["live", file] -> run file $ \org request -> do
-      response <- liftIO (readGitHub org request)
-      either throwError pure response
+    ["live", file] -> do
+      installCancellation
+      seconds <- requestSeconds
+      run file $ \org request -> do
+        response <- liftIO (readGitHub seconds org request)
+        either throwError pure response
     _ -> die "usage: board-audit offline SCOPE.json DIRECTORY | board-audit live SCOPE.json"
   where
     run file source = do

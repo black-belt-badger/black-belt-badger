@@ -20,8 +20,9 @@ executable board-audit
   import: settings
   hs-source-dirs: app
   main-is: Main.hs
-  other-modules: GitHub
-  build-depends: board-audit, filepath, process, text
+  ghc-options: -threaded
+  other-modules: GitHub, Collector
+  build-depends: board-audit, async, filepath, process, text, unix
 
 test-suite audit-tests
   import: settings

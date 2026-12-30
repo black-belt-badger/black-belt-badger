@@ -71,3 +71,7 @@ jobs:
         run: |
           bin="$(stack --system-ghc --no-install-ghc --lock-file error-on-write path --local-install-root)/bin"
           bash board-audit/test/output-failures.sh "$bin"
+      - name: Exercise GitHub collection with a local stand-in
+        run: |
+          bin="$(stack --system-ghc --no-install-ghc --lock-file error-on-write path --local-install-root)/bin"
+          timeout -k 2s 50s perl board-audit/test/collector.pl "$bin/board-audit"
