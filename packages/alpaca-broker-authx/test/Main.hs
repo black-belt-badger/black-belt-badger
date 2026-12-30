@@ -6,7 +6,7 @@ import Control.Concurrent.MVar
 import Control.Concurrent.STM
   ( TVar, atomically, modifyTVar', newTVarIO, readTVar, readTVarIO, writeTVar )
 import Control.Exception (AsyncException (ThreadKilled), SomeException, fromException, throwIO)
-import Control.Monad (filterM, forM_, replicateM, replicateM_, unless)
+import Control.Monad (filterM, forM_, replicateM, unless)
 import Data.ByteString (ByteString)
 import qualified Data.ByteString as BS
 import qualified Data.ByteString.Lazy as LBS
@@ -30,7 +30,7 @@ secondBearer = "AUTHX_PRIVATE_SECOND"
 main :: IO ()
 main = mapM_ runCase
   [ ("form POST and exact expiry", expiry)
-  , ("eight overlapping callers share one refresh", concurrent)
+  , ("eight overlapping callers share one refresh in each of two expiry windows", concurrent)
   , ("invalid_client", denial "invalid_client" InvalidClient 401)
   , ("invalid_grant", denial "invalid_grant" InvalidGrant 400)
   , ("expired cache and denied refresh", deniedRefresh)
@@ -362,27 +362,29 @@ blockedRefresh response = do
 
 concurrent :: IO ()
 concurrent = do
-  ready <- newEmptyMVar
-  start <- newEmptyMVar
   entered <- newEmptyMVar
   release <- newEmptyMVar
-  let response = putMVar entered () >> takeMVar release >> refresh
-  (client, correspondent, clock, script) <- setup [fixture seed, fixture response]
+  let gated bearer = fixture (putMVar entered () >> takeMVar release >> pure (success bearer "10"))
+      thirdBearer = "AUTHX_PRIVATE_THIRD"
+  (client, correspondent, clock, script) <- setup [fixture seed, gated secondBearer, gated thirdBearer]
   acquireToken client >>= right >>= assertBearer client correspondent brokerSandbox firstBearer
-  at clock 10
-  callers <- replicateM 8 $ forkCaller (putMVar ready () >> readMVar start >> acquireToken client)
-  replicateM_ 8 (takeMVar ready)
-  putMVar start ()
-  takeMVar entered
-  let awaitSeven = do
-        waiting <- filterM isJoined callers
-        unless (length waiting == 7) (yield >> awaitSeven)
-  awaitSeven
-  requests script 2
-  putMVar release ()
-  forM_ callers $ \caller ->
-    awaitResult caller >>= right >>= assertBearer client correspondent brokerSandbox secondBearer
-  requests script 2
+  let wave deadline expectedTotal bearer = do
+        at clock deadline
+        callers <- replicateM 8 (startCaller client)
+        takeMVar entered
+        let awaitSeven = do
+              waiting <- filterM isJoined callers
+              unless (length waiting == 7) (yield >> awaitSeven)
+        awaitSeven
+        requests script expectedTotal
+        putMVar release ()
+        forM_ callers $ \caller ->
+          awaitResult caller >>= right >>= assertBearer client correspondent brokerSandbox bearer
+        at clock (deadline + 9)
+        acquireToken client >>= right >>= assertBearer client correspondent brokerSandbox bearer
+        requests script expectedTotal
+  wave 10 2 secondBearer
+  wave 20 3 thirdBearer
 
 transient :: IO ()
 transient = do
