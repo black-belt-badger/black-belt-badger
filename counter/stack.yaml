@@ -1,0 +1,7 @@
+snapshot: lts-24.67
+compiler: ghc-9.10.3
+packages: [., ../packages/evidence-json]
+extra-deps:
+- git: https://github.com/black-belt-badger/haskell-verification-tools.git
+  commit: 87f2b44c94f8408d76a68d6828d0a8f49753540d
+  subdirs: [quint-tlc]

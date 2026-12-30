@@ -1,0 +1,47 @@
+name: Counter
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - counter/**
+      - packages/evidence-json/**
+      - .github/workflows/counter.yml
+  push:
+    branches: [main]
+    paths:
+      - counter/**
+      - packages/evidence-json/**
+      - .github/workflows/counter.yml
+
+permissions:
+  contents: read
+
+jobs:
+  counter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d
+        with:
+          ghc-version: '9.10.3'
+          stack-version: '3.11.1'
+          enable-stack: true
+          cabal-update: false
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: ~/.stack/snapshots
+          key: counter-ubuntu24-${{ runner.arch }}-ghc9.10.3-stack3.11.1-${{ hashFiles('counter/stack.yaml.lock', 'counter/*.cabal', 'packages/evidence-json/*.cabal') }}
+      - name: Check Counter from a clean checkout
+        run: |
+          export PATH="$JAVA_HOME_21_X64/bin:$PATH"
+          ./counter/verify.sh
+      - name: Exercise process ownership offline
+        run: |
+          export PATH="$JAVA_HOME_21_X64/bin:$PATH"
+          bin=$(cd counter && stack --system-ghc --no-install-ghc --lock-file error-on-write path --local-install-root)/bin
+          timeout -k 2s 45s perl counter/lifetime.pl "$bin/counter-smoke"
+      - name: Exercise diagnostic and output rejection offline
+        run: timeout -k 2s 90s bash counter/test/diagnostics.sh

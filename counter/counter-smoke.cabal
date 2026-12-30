@@ -1,0 +1,11 @@
+cabal-version: 3.0
+name: counter-smoke
+version: 0.1.0.0
+build-type: Simple
+extra-source-files: Counter.qnt
+
+executable counter-smoke
+  main-is: Main.hs
+  default-language: Haskell2010
+  ghc-options: -Wall -Wcompat -Werror -threaded
+  build-depends: base, aeson, async, bytestring, directory, evidence-json, quint-tlc, unix
