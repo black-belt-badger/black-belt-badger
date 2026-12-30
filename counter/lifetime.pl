@@ -1,0 +1,116 @@
+#!/usr/bin/perl
+use strict;
+use warnings;
+use Cwd qw(abs_path);
+use File::Temp qw(tempdir);
+use POSIX qw(setsid WNOHANG);
+use Time::HiRes qw(time sleep);
+
+# Adopt any escaped worker so a failed assertion cannot strand a test process.
+require 'syscall.ph';
+syscall(&SYS_prctl, 36, 1, 0, 0, 0) == 0 or die "PR_SET_CHILD_SUBREAPER: $!";
+my $counter = abs_path(shift // die "supply the built counter-smoke");
+my $root = tempdir(CLEANUP => 1);
+mkdir "$root/bin" or die $!;
+
+sub script {
+    my ($name, $body) = @_;
+    my $path = "$root/bin/$name";
+    open my $fh, '>', $path or die $!;
+    print $fh "#!/bin/bash\nset -eu\n", $body;
+    close $fh or die $!;
+    chmod 0755, $path or die $!;
+}
+
+sub contents {
+    open my $fh, '<', shift or die $!;
+    local $/;
+    return <$fh> // '';
+}
+
+script 'stack', <<'SH';
+if [[ $* == *--local-install-root* ]]; then echo "$ROOT"; fi
+SH
+
+script 'counter-smoke', <<'SH';
+echo "$$" > "$CASE/owner"
+exec "$COUNTER"
+SH
+
+script 'curl', <<'SH';
+echo "$$" >> "$CASE/workers"
+if [[ $MODE == peer ]]; then
+  mapfile -t started < "$CASE/workers"
+  if [[ ${started[1]:-} == "$$" ]]; then
+    echo "synthetic download failure" >&2
+    exit 23
+  fi
+fi
+exec sleep 12
+SH
+
+# Observe cleanup order as well as the final state.
+script 'rm', <<'SH';
+for pid in $(cat "$CASE/owner" "$CASE/workers"); do
+  if [[ -e /proc/$pid ]]; then echo "$pid" >> "$CASE/early"; fi
+done
+exec /usr/bin/rm "$@"
+SH
+
+sub check {
+    my ($mode, $signal) = @_;
+    my $dir = "$root/$mode-$signal";
+    mkdir $dir or die $!;
+    mkdir "$dir/tmp" or die $!;
+    my $pid = fork();
+    defined $pid or die $!;
+    if (!$pid) {
+        setsid() != -1 or die $!;
+        @ENV{qw(ROOT CASE MODE COUNTER TMPDIR PATH)} =
+            ($root, $dir, $mode, $counter, "$dir/tmp", "$root/bin:$ENV{PATH}");
+        open STDOUT, '>', "$dir/out" or die $!;
+        open STDERR, '>', "$dir/err" or die $!;
+        exec './counter/verify.sh'; die $!;
+    }
+    my $ok = eval {
+        my $end = time + 5;
+        my $sent = 0;
+        my $status;
+        while (time < $end) {
+            if (!$sent && $signal && -e "$dir/workers" && contents("$dir/workers") =~ /^\d+\n\d+\n$/) {
+                kill($signal, $mode eq 'group' ? -$pid : $pid) or die "signal failed";
+                $sent = 1;
+            }
+            if (waitpid($pid, WNOHANG) == $pid) { $status = $?; last }
+            sleep 0.01;
+        }
+        defined $status or die "watchdog expired";
+        my $err = contents("$dir/err");
+        die "unexpected success" if !$status || contents("$dir/out") =~ /PASS/;
+        die "missed cancellation: $err" if $signal && !$sent;
+        die "primary failure missing: $err" if !$signal && $err !~ /synthetic download failure/;
+        my @workers = split /\n/, contents("$dir/workers");
+        @workers == 2 or die "expected two workers";
+        die "scratch removed before child exit" if -e "$dir/early";
+        die "scratch survived" if glob "$dir/tmp/*";
+        waitpid(-1, WNOHANG) == -1 or die "surviving or unreaped child";
+        1;
+    };
+    my $error = $@;
+    unless ($ok) {
+        kill 'KILL', -$pid;
+        if (-e "$dir/workers") {
+            for (split /\n/, contents("$dir/workers")) {
+                kill 'KILL', $_ if /^\d+$/;
+            }
+        }
+        1 while wait() > 0;
+        die "$mode/$signal: $error";
+    }
+    print "PASS $mode/$signal\n";
+}
+
+check('launcher', 'TERM');
+check('group', 'TERM');
+check('group', 'INT');
+check('peer', 0);

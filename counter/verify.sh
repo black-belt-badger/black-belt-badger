@@ -21,19 +21,38 @@ check_cleanup() {
   fi
 }
 
+# Bash defers traps during a foreground command. An interruptible wait
+# lets a launcher-only signal reach Counter and its supervised workers.
+cancel() {
+  trap '' INT TERM
+  kill -TERM %+ 2>/dev/null || true
+  wait || true
+  exit "$1"
+}
+
+run_counter() {
+  local status=0
+  trap 'cancel 143' TERM
+  trap 'cancel 130' INT
+  "$counter" &
+  wait "$!" || status=$?
+  trap - TERM INT
+  return "$status"
+}
+
 echo "Cold cache"
-"$counter"
+run_counter
 check_cleanup
 printf '%s\n' '#!/bin/sh' 'touch "$TMPDIR/download-attempt"' 'exit 1' > "$scratch/offline/curl"
 chmod +x "$scratch/offline/curl"
 export PATH="$scratch/offline:$PATH"
 echo "Warm cache with tool downloads disabled"
-"$counter"
+run_counter
 check_cleanup
 
 printf 'damaged\n' > "$QUINT_TOOLS_DIR/quint-linux-amd64"
 status=0
-"$counter" > "$scratch/out" 2> "$scratch/err" || status=$?
+run_counter > "$scratch/out" 2> "$scratch/err" || status=$?
 if [[ $status != 1 || -s "$scratch/out" ]] || ! grep -Fq 'Incorrect SHA-256 for quint-linux-amd64' "$scratch/err"; then
   echo "Expected a digest failure, got exit $status" >&2
   cat "$scratch/err" >&2

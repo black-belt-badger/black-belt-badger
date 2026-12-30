@@ -8,4 +8,4 @@ executable counter-smoke
   main-is: Main.hs
   default-language: Haskell2010
   ghc-options: -Wall -Wcompat -Werror -threaded
-  build-depends: base, aeson, async, bytestring, directory, evidence-json, quint-tlc
+  build-depends: base, aeson, async, bytestring, directory, evidence-json, quint-tlc, unix

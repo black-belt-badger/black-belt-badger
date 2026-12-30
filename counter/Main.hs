@@ -2,17 +2,21 @@
 
 module Main (main) where
 
+import Control.Concurrent (myThreadId, throwTo)
 import Control.Concurrent.Async (concurrently)
 import Control.Concurrent.MVar (MVar, newEmptyMVar, putMVar, takeMVar)
+import Control.Exception (AsyncException(UserInterrupt))
 import Control.Monad (unless, when)
 import Data.Aeson (Object, Value, object, withObject, (.:), (.=))
 import Data.Aeson.Types (Parser, parseEither)
-import qualified Data.ByteString.Char8 as BS
+import Data.IORef (atomicModifyIORef', newIORef)
 import Evidence.JSON (decodeEvidence)
 import System.Directory (doesPathExist)
 import System.Exit (ExitCode(..))
+import System.Posix.Signals (Handler(Catch), installHandler, sigINT, sigTERM)
 import System.Timeout (timeout)
 import Verification.Quint
+import qualified Data.ByteString.Char8 as BS
 
 type State = (Int, Value)
 
@@ -98,6 +102,14 @@ pair = do
 
 main :: IO ()
 main = do
+  -- Group delivery and launcher forwarding can both reach us. Interrupt
+  -- the owner once, so the second signal cannot interrupt its cleanup.
+  owner <- myThreadId
+  cancelled <- newIORef False
+  let cancel = do
+        already <- atomicModifyIORef' cancelled (\old -> (True, old))
+        unless already (throwTo owner UserInterrupt)
+  mapM_ (\sig -> installHandler sig (Catch cancel) Nothing) [sigINT, sigTERM]
   completed <- timeout (540 * 1000000) pair
   case completed of
     Nothing -> fail "Counter pair timed out"

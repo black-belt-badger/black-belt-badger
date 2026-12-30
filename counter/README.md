@@ -21,3 +21,21 @@ must have distinct endpoints and workspaces. The script repeats with curl
 disabled, then damages the cached Quint executable and requires a digest
 failure. It checks cleanup after each phase. A pair has a nine-minute timeout.
 The results describe this finite model and runner configuration only.
+
+## Offline launcher checks
+
+After building, run from the BBB root with Perl and GNU timeout.
+
+```sh
+bin=$(cd counter && stack --system-ghc --no-install-ghc --lock-file error-on-write path --local-install-root)/bin
+timeout -k 2s 30s perl counter/lifetime.pl "$bin/counter-smoke"
+```
+
+A Linux subreaper observes the real executable with local download stand-ins.
+Each case has a five-second watchdog. Send TERM to the launcher or its process
+group, send INT to the group, or fail one download while the other waits.
+The launcher forwards cancellation and waits for Counter before removing
+scratch. Counter cancels its two sessions once. The pinned runner signals
+its worker groups and allows two seconds for each final reap. A denied signal
+or a stuck kernel operation can prevent cleanup. The pair deadline is a
+cancellation request, not a hard bound on release time.
