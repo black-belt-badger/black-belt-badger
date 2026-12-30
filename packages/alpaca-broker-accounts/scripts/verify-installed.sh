@@ -19,3 +19,10 @@ for fixture in two-page no-progress unknown-status list-denial lookup lookup-den
 done
 "$scratch/bin/broker-onboarding-rehearsal"
 "$scratch/bin/broker-history-rehearsal"
+# Accept only fixed diagnostics. Never forward unexpected output to CI logs.
+expected=$'InvalidMetadata\nResponseTooLarge\nReadFailed\nDownloadFailed\nInvalidRedirect\nVerified fictional activities, document dates, bounded downloads and redacted failures'
+if ! "$scratch/bin/broker-reporting-rehearsal" 2>&1 | cmp -s - <(printf '%s\n' "$expected"); then
+  echo 'Broker reporting rehearsal failed its output contract' >&2
+  exit 1
+fi
+echo 'Verified fictional activities, document dates, bounded downloads and redacted failures'
