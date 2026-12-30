@@ -1,0 +1,31 @@
+cabal-version: 3.0
+name: board-audit
+version: 0.1.0.0
+build-type: Simple
+synopsis: Inspect issue and project snapshots without writing to GitHub
+extra-source-files: README.md, example/*.json, example/report.txt
+
+common settings
+  default-language: Haskell2010
+  ghc-options: -Wall -Wcompat
+  build-depends: base >=4.20 && <5, aeson >=2.2 && <2.3, bytestring, mtl
+
+library
+  import: settings
+  hs-source-dirs: src
+  exposed-modules: Audit, Snapshot
+  build-depends: containers
+
+executable board-audit
+  import: settings
+  hs-source-dirs: app
+  main-is: Main.hs
+  other-modules: GitHub
+  build-depends: board-audit, filepath, process, text
+
+test-suite audit-tests
+  import: settings
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: Spec.hs
+  build-depends: board-audit, hspec

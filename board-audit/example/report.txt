@@ -1,0 +1,24 @@
+2 issues | {'CLOSED': 1, 'OPEN': 1}
+
+Project 3 | 2 unarchived, 0 archived
+Draft | unset | Check café ☕
+1 issue cards, 0 Status proposals | {'COMPLETED': 1}
+sample-api | 1 issues, 1 unarchived, 0 archived, 0 absent
+sample-demo | 1 issues, 0 unarchived, 0 archived, 1 absent
+
+Project 4 | 2 unarchived, 0 archived
+Skipped PR card pr
+1 issue cards, 0 Status proposals | {'OPEN': 1}
+sample-api | 1 issues, 0 unarchived, 0 archived, 1 absent
+  example/sample-api#1 CLOSED COMPLETED
+sample-demo | 1 issues, 1 unarchived, 0 archived, 0 absent
+
+Ready (0) | Horizon | Parent | Open blockers | Title
+
+In Progress (1) | Horizon | Parent | Open blockers | Title
+example/sample-demo#1 | unset | example/sample-api#1 | example/sample-api#2 | Verify the demo
+
+In testing (0) | Horizon | Parent | Open blockers | Title
+
+Open dependencies of Sample #1 children | Blocked by
+example/sample-demo#1 | example/sample-api#2

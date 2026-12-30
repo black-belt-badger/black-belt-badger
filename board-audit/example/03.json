@@ -1,0 +1,77 @@
+[
+  {
+    "data": {
+      "organization": {
+        "projectV2": {
+          "status": {
+            "options": [
+              {
+                "name": "Done"
+              }
+            ]
+          },
+          "items": {
+            "totalCount": 2,
+            "pageInfo": {
+              "hasNextPage": true,
+              "endCursor": null
+            },
+            "nodes": [
+              {
+                "id": "draft",
+                "type": "DRAFT_ISSUE",
+                "isArchived": false,
+                "status": null,
+                "content": {
+                  "title": "Check café ☕"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "data": {
+      "organization": {
+        "projectV2": {
+          "status": {
+            "options": [
+              {
+                "name": "Done"
+              }
+            ]
+          },
+          "items": {
+            "totalCount": 2,
+            "pageInfo": {
+              "hasNextPage": false,
+              "endCursor": null
+            },
+            "nodes": [
+              {
+                "id": "completed",
+                "type": "ISSUE",
+                "isArchived": false,
+                "status": {
+                  "name": "Done"
+                },
+                "content": {
+                  "number": 1,
+                  "repository": {
+                    "nameWithOwner": "example/sample-api"
+                  },
+                  "state": "CLOSED",
+                  "stateReason": "COMPLETED",
+                  "parent": null,
+                  "title": "Define sample"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+]
