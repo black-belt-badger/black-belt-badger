@@ -72,9 +72,11 @@ verify model = do
   refuse "unrelated violation" bad {diagnostics = "Error: Invariant bounded is violated."}
   refuse "wrong exit" bad {exitCode = ExitSuccess}
   unknown <- check "noSuchInvariant"
+  let expectedError = "Error: The invariant noSuchInvariant specified in the configuration file"
+      expectedDetail = "is not defined in the specification."
+      adjacentLines = zip (BS.lines (diagnostics unknown)) (drop 1 (BS.lines (diagnostics unknown)))
   unless (exitCode unknown == ExitFailure 151 && traceJSON unknown == Nothing &&
-          "Error: The invariant noSuchInvariant specified in the configuration file\nis not defined in the specification."
-          `BS.isInfixOf` diagnostics unknown) $
+          errors unknown == [expectedError] && (expectedError, expectedDetail) `elem` adjacentLines) $
     reject unknown "expected an undefined invariant"
   refuse "undefined invariant" unknown
 
