@@ -12,6 +12,22 @@ sub contents {
     return <$f> // '';
 }
 
+# Inject bytes on the third request. A successful response is an otherwise
+# valid page, so accepting replacement characters would change the report.
+my %responses = (
+    'failed-bad-stdout' => [23, 'bad', "fixture failed"],
+    'failed-bad-stderr' => [23, 'page', "bad\xff tail"],
+    'failed-empty-stderr' => [23, 'page', ""],
+    'success-bad-stdout' => [0, 'bad', ""],
+    'success-bad-stderr' => [0, 'page', "bad\xff tail"],
+);
+my %errors = (
+    'failed-bad-stdout' => "GitHub read failed (23): fixture failed",
+    'failed-bad-stderr' => "GitHub read failed (23): bad\xef\xbf\xbd tail",
+    'failed-empty-stderr' => "GitHub read failed (23): project cards query returned no stderr",
+    'success-bad-stdout' => "GitHub read failed: invalid UTF-8 in project cards response",
+);
+
 # The stand-in is also used as the executable named gh in an isolated PATH.
 if ($0 =~ m{/gh$}) {
     my $dir = $ENV{CASE_DIR};
@@ -20,6 +36,15 @@ if ($0 =~ m{/gh$}) {
     print {$log} "$$\n"; close $log or die $!;
     my $mode = $ENV{CASE_MODE};
     if ($n == ($mode eq 'last' ? 4 : 3) && $mode ne 'healthy') {
+        if (my $response = $responses{$mode}) {
+            my ($code, $stdout, $stderr) = @$response;
+            my $page = contents("$ENV{EXAMPLE}/03.json");
+            $page =~ s/Check caf/synthetic-private-marker\xff/ or die "missing title"
+                if $stdout eq 'bad';
+            print $page;
+            print STDERR $stderr;
+            exit $code;
+        }
         if ($mode eq 'failure') { print STDERR "fixture failed\n"; exit 23 }
         $SIG{TERM} = 'IGNORE' if $mode eq 'resistant';
         if ($mode eq 'eof' || $mode eq 'last') {
@@ -52,7 +77,7 @@ sub check_case {
     if ($pid == 0) {
         setsid() != -1 or die $!;
         @ENV{qw(PATH CASE_DIR CASE_MODE EXAMPLE BOARD_AUDIT_GH_TIMEOUT_SECONDS)} =
-            ($root, $dir, $mode, $sample, ($signal || $mode eq 'healthy' || $mode eq 'failure') ? 10 : 1);
+            ($root, $dir, $mode, $sample, ($signal || exists $responses{$mode} || $mode eq 'healthy' || $mode eq 'failure') ? 10 : 1);
         open STDOUT, '>', "$dir/out" or die $!;
         open STDERR, '>', "$dir/err" or die $!;
         exec $audit, 'live', "$sample/scope.json"; die $!;
@@ -72,13 +97,18 @@ sub check_case {
         }
         defined $status or die "watchdog expired";
         my @calls = split /\n/, contents("$dir/calls");
-        my $expected = $mode eq 'healthy' || $mode eq 'last' ? 4 : 3;
+        my $complete = $mode eq 'healthy' || $mode eq 'success-bad-stderr';
+        my $expected = $complete || $mode eq 'last' ? 4 : 3;
         @calls == $expected or die "unexpected request count";
         for (@calls) { die "child $_ still present" if -e "/proc/$_" }
         my $out = contents("$dir/out");
         my $err = contents("$dir/err");
-        if ($mode eq 'healthy') {
-            $status == 0 && $out eq contents("$sample/report.txt") or die "golden mismatch";
+        if (exists $errors{$mode}) {
+            $status == (1 << 8) or die "expected CLI exit 1";
+            $out eq "2 issues | {'CLOSED': 1, 'OPEN': 1}\n" or die "unexpected report prefix";
+            $err eq "ValueError: $errors{$mode}\n" or die "unexpected diagnostic: $err";
+        } elsif ($complete) {
+            $status == 0 && $err eq '' && $out eq contents("$sample/report.txt") or die "golden mismatch";
         } else {
             $status != 0 && $out ne contents("$sample/report.txt") or die "false success";
             if ($signal) { $sent or die "exited before signal" }
@@ -104,3 +134,5 @@ check_case('cooperative', 'INT');
 check_case('resistant', 'TERM');
 check_case('eof', 'INT');
 check_case('last', 'INT');
+
+check_case($_, 0) for sort keys %responses;

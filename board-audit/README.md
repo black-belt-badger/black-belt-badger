@@ -68,6 +68,11 @@ complete child exit within the cleanup window, the audit reports a cleanup
 error. Use a supervising service or container to cover process creation,
 forced termination of the audit itself, or descendants started by helpers.
 
+A failed GitHub command reports its exit status and stderr. Undecodable bytes
+in that diagnostic appear as replacement characters. Empty stderr gets a
+description of the query type. A successful command must supply valid UTF-8
+on stdout before the audit interprets its JSON.
+
 ## Read the result
 
 - A family preview requires a matching closed issue, a recorded reason and
