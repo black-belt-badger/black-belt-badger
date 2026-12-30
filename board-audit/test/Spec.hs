@@ -89,6 +89,38 @@ main = do
       it "refuses incomplete blocker lists" $
         fst (replay api family (change "totalCount" (Number 3) (Number 4) delivery))
           `shouldBe` Left "Incomplete blockers for example/sample-demo#1"
+      let node repo num st = object ["repository" .= object ["nameWithOwner" .= String repo],
+                                     "number" .= (num :: Int), "state" .= String st]
+          original = [node "example/sample-api" 2 "OPEN", node "example/sample-api" 1 "CLOSED",
+                      node "example/sample-api" 3 "CLOSED"]
+          connection nodes = object ["totalCount" .= length nodes, "nodes" .= nodes]
+          withLinks nodes = change "blockedBy" (connection original) (connection nodes) delivery
+          closed = node "example/sample-api" 1 "CLOSED"
+          duplicate = withLinks [closed, closed, node "example/sample-api" 3 "CLOSED"]
+          parked = change "horizon" Null (object ["name" .= String "Parked"])
+          checkDuplicate pages = do
+            let (rc, output) = replay api family pages
+            rc `shouldBe` Left "Duplicate blocker example/sample-api#1 for example/sample-demo#1"
+            output `shouldNotSatisfy` isInfixOf "Verify the demo"
+          external n = node "other/repo" n "OPEN"
+      it "detects a repeated closed blocker hiding the only open dependency" $
+        checkDuplicate duplicate
+      it "also detects the hidden dependency for a parked child" $
+        checkDuplicate (parked duplicate)
+      it "rejects an unknown blocker state before filtering" $
+        fst (replay api family (withLinks [node "other/repo" 1 "OPNE"]))
+          `shouldBe` Left "Unknown blocker state OPNE for other/repo#1 on example/sample-demo#1"
+      it "detects a blocker contradicting the repository inventory" $
+        fst (replay api family (withLinks [node "example/sample-api" 1 "OPEN"]))
+          `shouldBe` Left "Conflicting blocker state for example/sample-api#1 on example/sample-demo#1"
+      it "allows the same issue number across repositories and an external blocker" $ do
+        let (rc, output) = replay api family (withLinks [closed, external 1])
+        rc `shouldBe` Right ()
+        output `shouldContain` "example/sample-demo#1 | other/repo#1"
+      it "accepts 100 distinct blockers and rejects 101 even with a matching count" $ do
+        let check n = fst (replay api family (withLinks (map external [1..n])))
+        check 100 `shouldBe` Right ()
+        check 101 `shouldBe` Left "Incomplete blockers for example/sample-demo#1"
       it "refuses changed workflow options" $
         fst (run (change "name" "Done" "Other" family)) `shouldBe` Left "Project 3 Status options changed"
       it "rejects a second card for one repository-qualified issue" $
