@@ -10,7 +10,6 @@ module Alpaca.Broker.Accounts
 import Data.Aeson (FromJSON (parseJSON), eitherDecodeStrict', withObject, withText, (.:), (.:?))
 import Data.ByteString (ByteString)
 import qualified Data.ByteString.Char8 as BS
-import Data.List (foldl')
 import qualified Data.Set as Set
 import Data.Text (Text)
 import Data.Time (UTCTime, defaultTimeLocale, formatTime)
