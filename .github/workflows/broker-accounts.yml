@@ -23,7 +23,7 @@ defaults:
 
 jobs:
   contracts:
-    name: Seven offline account fixtures
+    name: Offline accounts and onboarding
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     steps:
@@ -43,5 +43,5 @@ jobs:
           key: broker-accounts-ubuntu22-${{ runner.arch }}-ghc9.10.3-${{ hashFiles('packages/alpaca-broker-accounts/stack.yaml.lock', 'packages/alpaca-broker-accounts/*.cabal') }}
       - name: Fetch and build locked dependencies
         run: stack --system-ghc --no-install-ghc --lock-file=error-on-write build --test --only-dependencies
-      - name: Install the source archive and run all seven fixtures offline
+      - name: Install the source archive and run the account and onboarding fixtures offline
         run: bash ../alpaca-broker-authx/scripts/offline.sh bash scripts/verify-installed.sh

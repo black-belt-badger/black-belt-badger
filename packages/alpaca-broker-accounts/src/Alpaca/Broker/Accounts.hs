@@ -17,11 +17,15 @@ import qualified Data.UUID.Types as UUID
 import Network.HTTP.Client
   ( Request, defaultRequest, host, method, path, port, redirectCount, secure, setQueryString )
 
-data AccountStatus = Active | UnknownStatus Text
+data AccountStatus = Submitted | ApprovalPending | Approved | Rejected | Active | UnknownStatus Text
   deriving (Eq, Show)
 
 instance FromJSON AccountStatus where
   parseJSON = withText "Broker account status" $ \status -> pure $ case status of
+    "SUBMITTED" -> Submitted
+    "APPROVAL_PENDING" -> ApprovalPending
+    "APPROVED" -> Approved
+    "REJECTED" -> Rejected
     "ACTIVE" -> Active
     other -> UnknownStatus other
 
