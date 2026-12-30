@@ -7,7 +7,7 @@ module Replay
 
 import Data.Aeson
 import Data.Aeson.Types (Parser)
-import Data.Char (isHexDigit)
+import Data.Char (isHexDigit, toLower)
 import Data.Time (UTCTime)
 import System.Exit (die)
 
@@ -41,32 +41,53 @@ render Reconcile = "reconcile integration"
 render Pending = "integrated, push CI pending"
 render Verified = "verified main"
 
+-- A zero ID can describe missing evidence but cannot name a Git object.
+-- Check here as well as at the JSON boundary because callers can construct
+-- records directly. Only Git IDs are case insensitive.
+fullOid :: String -> Bool
+fullOid s = length s == 40 && all isHexDigit s
+
+objectId :: String -> Maybe String
+objectId s
+  | fullOid s && any (/= '0') s = Just (map toLower s)
+  | otherwise = Nothing
+
+canonicalIdentity :: Identity -> Maybe Identity
+canonicalIdentity i = do
+  b <- objectId (base i)
+  h <- objectId (headSha i)
+  pure i {base = b, headSha = h}
+
 -- Keep the order of the gates. A matching run cannot repair a changed
 -- proposal or establish which integration was actually observed.
 verdict :: Plan -> Observation -> Verdict
 verdict plan seen
-  | proposed plan /= actual seen = RenewReview
-  | Just landed <- result seen
-  , Just merged <- mergedAt seen
-  , target ident == "main"
-  , correctParents
-  , landed `notElem` [base ident, headSha ident]
-  , tree seen == expectedTree plan
-  , tip seen == landed
-  , ancestry seen == "equal"
-  , intervening seen == "none" = checkPush landed merged
-  | otherwise = Reconcile
+  | Just ident <- canonicalIdentity (proposed plan)
+  , canonicalIdentity (actual seen) == Just ident = integration ident
+  | otherwise = RenewReview
   where
-    ident = proposed plan
-    correctParents = case method plan of
-      "merge" -> parents seen == Just [base ident, headSha ident] && parent seen == Nothing
-      "squash" -> parent seen == Just (base ident) && parents seen == Nothing
+    integration ident
+      | Just landed <- result seen >>= objectId
+      , Just merged <- mergedAt seen
+      , target ident == "main"
+      , base ident /= headSha ident
+      , correctParents ident
+      , landed `notElem` [base ident, headSha ident]
+      , Just expected <- objectId (expectedTree plan)
+      , objectId (tree seen) == Just expected
+      , objectId (tip seen) == Just landed
+      , ancestry seen == "equal"
+      , intervening seen == "none" = checkPush landed merged
+      | otherwise = Reconcile
+    correctParents ident = case (method plan, parents seen, parent seen) of
+      ("merge", Just ps, Nothing) -> traverse objectId ps == Just [base ident, headSha ident]
+      ("squash", Nothing, Just p) -> objectId p == Just (base ident)
       _ -> False
 
     -- One observed workflow only. Do not select the newest of several attempts.
     checkPush landed merged
       | checks plan == [object ["name" .= nameCI, "event" .= push, "level" .= String "observed"]]
-      , [r] <- [x | x <- runs seen, name x == nameCI, event x == push, sha x == landed]
+      , [r] <- [x | x <- runs seen, name x == nameCI, event x == push, objectId (sha x) == Just landed]
       , status r == "success", runId r > 0, attempt r > 0
       , merged <= started r, started r <= updated r, updated r <= observedAt seen = Verified
       | otherwise = Pending
@@ -77,7 +98,7 @@ readReceipt :: FromJSON a => FilePath -> IO a
 readReceipt path = eitherDecodeFileStrict' path >>= either (die . ((path ++ ": ") ++)) pure
 
 oid :: String -> Parser String
-oid s | length s == 40 && all isHexDigit s = pure s
+oid s | fullOid s = pure s
       | otherwise = fail "expected a full Git object ID"
 
 identity :: Object -> Parser Identity
@@ -93,7 +114,7 @@ instance FromJSON Observation where
     <*> o .: "merged_at" <*> (o .: "result" >>= traverse oid)
     <*> (o .: "tip" >>= oid) <*> (o .: "tree" >>= oid)
     <*> o .: "ancestry" <*> o .: "intervening"
-    <*> o .:! "parents" <*> o .:! "parent"
+    <*> (o .:! "parents" >>= traverse (traverse oid)) <*> (o .:! "parent" >>= traverse oid)
     <*> o .: "observed_at" <*> o .: "checks"
 
 instance FromJSON Run where

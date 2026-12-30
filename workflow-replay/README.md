@@ -67,5 +67,20 @@ command. The evaluator trusts its inputs and does not authenticate receipts.
 4. Only that successful push within the observation window yields
    `verified main` for the supplied check.
 
+### Git object identity
+
+The JSON reader requires 40 hexadecimal digits for each Git object ID.
+The pure `verdict` function also checks IDs supplied directly by callers.
+It ignores hex letter case when comparing base, head, result, tip, trees,
+ordered merge parents, the squash parent and CI run SHAs. Other fields,
+including branch names, still use exact equality.
+
+The base, PR head and landed commit must be three distinct objects.
+A result that differs from the head only in case requires reconciliation.
+Two attempts for the same landed SHA remain ambiguous even when one uses
+uppercase. Forty zeros represent missing evidence and cannot establish a
+match. The replay trusts the supplied repository and issue metadata, Git
+history and run records. It does not look up objects or contact GitHub.
+
 [Decision rules](src/Replay.hs) · [Examples and controls](src/Examples.hs) ·
 [Plain output](test/plain.txt) · [Tools output](test/tools-56.txt)
