@@ -114,3 +114,37 @@ check('launcher', 'TERM');
 check('group', 'TERM');
 check('group', 'INT');
 check('peer', 0);
+
+# Isolate EXIT status handling from the real toolchain and downloads.
+script 'counter-smoke', <<'SH';
+if [[ $PRIMARY == 23 ]]; then
+  echo "Counter failed" >&2
+  exit 23
+fi
+if grep -qs damaged "$QUINT_TOOLS_DIR/quint-linux-amd64"; then
+  echo "Incorrect SHA-256 for quint-linux-amd64 (cache: $QUINT_TOOLS_DIR/quint-linux-amd64)" >&2
+  exit 1
+fi
+touch "$QUINT_TOOLS_DIR"/{quint-linux-amd64,apalache.tgz}
+SH
+script 'rm', <<'SH';
+if [[ $CLEANUP == 42 ]]; then
+  echo "cleanup failed" >&2
+  exit 42
+fi
+exec /usr/bin/rm "$@"
+SH
+
+for my $primary (0, 23) {
+    for my $cleanup (0, 42) {
+        local @ENV{qw(ROOT PRIMARY CLEANUP TMPDIR PATH)} =
+            ($root, $primary, $cleanup, $root, "$root/bin:$ENV{PATH}");
+        my $status = system('timeout -k 1s 3s ./counter/verify.sh > "$ROOT/out" 2> "$ROOT/err"');
+        my $err = contents("$root/err");
+        my $expected = $primary || $cleanup;
+        die "expected $expected, got $status (wait status): $err" unless $status == ($expected << 8);
+        die "primary error lost" if $primary && $err !~ /Counter failed/;
+        die "cleanup error lost" if $cleanup && $err !~ /cleanup failed/;
+        print "PASS primary $primary, cleanup $cleanup, exit $expected\n";
+    }
+}

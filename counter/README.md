@@ -39,3 +39,8 @@ scratch. Counter cancels its two sessions once. The pinned runner signals
 its worker groups and allows two seconds for each final reap. A denied signal
 or a stuck kernel operation can prevent cleanup. The pair deadline is a
 cancellation request, not a hard bound on release time.
+
+The same harness runs four offline launcher cases with a three-second timeout
+each. A Counter failure (23) keeps its exit status even if scratch removal
+also fails (42). Both diagnostics remain visible. A cleanup failure alone
+returns 42. Check the launcher exit status before accepting any phase output.

@@ -7,7 +7,16 @@ stack=(stack --system-ghc --no-install-ghc --lock-file error-on-write)
 counter=$("${stack[@]}" path --local-install-root)/bin/counter-smoke
 
 scratch=$(mktemp -d)
-trap 'rm -rf -- "$scratch"' EXIT
+cleanup() {
+  local primary=$? removal=0
+  trap '' INT TERM
+  rm -rf -- "$scratch" || removal=$?
+  if (( primary != 0 )); then
+    exit "$primary"
+  fi
+  exit "$removal"
+}
+trap cleanup EXIT
 export QUINT_TOOLS_DIR="$scratch/cache\tools" TMPDIR="$scratch/tmp"
 mkdir "$QUINT_TOOLS_DIR" "$TMPDIR" "$scratch/offline"
 check_cleanup() {
