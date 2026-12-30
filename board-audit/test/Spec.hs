@@ -36,15 +36,16 @@ main = do
   family <- load "03" :: IO Pages
   delivery <- load "04" :: IO Pages
   expected <- readFile "example/report.txt"
-  let replay a f d =
+  let replayWithDemo demoPages a f d =
         let input (Issues "sample-api") = a
-            input (Issues "sample-demo") = demo
+            input (Issues "sample-demo") = demoPages
             input (Cards 3 False) = f
             input (Cards 4 True) = d
             input _ = []
             fetch = pure . BL.toStrict . encode . input
             (result, output) = runWriter $ runExceptT $ audit scope fetch (tell . pure)
         in (result, unlines output) :: Transcript
+      replay = replayWithDemo demo
       run f = replay api f delivery
       inProgress = change "status" (object ["name" .= String "Done"])
                                 (object ["name" .= String "In Progress"]) family
@@ -76,6 +77,26 @@ main = do
       it "graphql-error: refuses partial data" $
         run (object ["errors" .= [String "failed"]] : family) `shouldBe` failed
       it "missing: refuses an empty response" $ run [] `shouldBe` failed
+    describe "card repository scope" $ do
+      let emptyInventory = [object ["data" .= object ["repository" .= object ["issues" .= object
+            ["totalCount" .= (0 :: Int), "nodes" .= ([] :: Pages),
+             "pageInfo" .= object ["hasNextPage" .= False, "endCursor" .= Null]]]]]]
+      it "rejects a family card missing from a complete repository inventory" $
+        fst (replay emptyInventory family delivery) `shouldBe`
+          Left "Card example/sample-api#1 in project 3 is missing from its repository inventory. Re-read."
+      it "rejects a delivery card even when its inventoried repository has zero issues" $ do
+        let (rc, output) = replayWithDemo emptyInventory api family delivery
+        rc `shouldBe` Left "Card example/sample-demo#1 in project 4 is missing from its repository inventory. Re-read."
+        output `shouldNotSatisfy` isInfixOf "Verify the demo"
+      it "accepts a family card with the same repository name under another owner" $
+        fst (run (change "nameWithOwner" "example/sample-api" "outside/sample-api" family))
+          `shouldBe` Right ()
+      it "retains an unlisted same-owner card and reports the inventoried issue absent" $ do
+        let outside = change "nameWithOwner" "example/sample-demo" "example/sample-demo-extra" delivery
+            (rc, output) = replay api family outside
+        rc `shouldBe` Right ()
+        output `shouldContain` "example/sample-demo-extra#1 | unset"
+        output `shouldContain` "example/sample-demo#1 OPEN"
     describe "delivery and disposition" $ do
       it "keeps the original closure reason in a preview" $ do
         let duplicate = change "stateReason" "COMPLETED" "DUPLICATE"
