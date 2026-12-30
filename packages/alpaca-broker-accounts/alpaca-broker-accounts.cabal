@@ -4,7 +4,7 @@ version: 0.1.0.0
 synopsis: Offline US Broker account listing
 build-type: Simple
 extra-doc-files: README.md
-extra-source-files: stack.yaml stack.yaml.lock
+extra-source-files: stack.yaml stack.yaml.lock scripts/run-installed.sh
 
 common defaults
   default-language: Haskell2010

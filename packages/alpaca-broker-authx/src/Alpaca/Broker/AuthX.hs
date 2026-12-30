@@ -15,6 +15,7 @@ module Alpaca.Broker.AuthX
   , mkConfig
   , newClient
   , acquireToken
+  , acquireBrokerRequest
   , authorizeBrokerRequest
   ) where
 
@@ -286,14 +287,31 @@ validBearer bearer =
   in BS.length bearer <= 8192 && not (BS.null value)
      && BS.all allowed value && BS.all (== 61) padding
 
+-- | Validate the intended destination before consulting the cache or issuing
+-- an exchange. Authorize the selected token immediately before use.
+acquireBrokerRequest :: Client -> Correspondent -> ByteString -> IO (Either AuthError Request)
+acquireBrokerRequest client correspondent origin =
+  case checkDestination client correspondent origin of
+    Left err -> pure (Left err)
+    Right () -> acquireToken client >>= either (pure . Left) (requestForToken client)
+
+checkDestination :: Client -> Correspondent -> ByteString -> Either AuthError ()
+checkDestination (Client (Config environment expected _) _ _ _ _) correspondent origin
+  | origin /= snd (origins environment) = Left InvalidOrigins
+  | correspondent /= expected = Left WrongCorrespondent
+  | otherwise = Right ()
+
 -- | Produce a fresh HTTPS Broker request template with redirects disabled.
 -- Callers can supply the operation path, method and query on the returned
 -- request. Treat it as sensitive and preserve its destination and headers.
 authorizeBrokerRequest :: Client -> Correspondent -> ByteString -> Token -> IO (Either AuthError Request)
-authorizeBrokerRequest (Client (Config environment expected _) owner clock _ _) correspondent origin
-                       token@(Token tokenOwner bearer _)
-  | origin /= snd (origins environment) = pure (Left InvalidOrigins)
-  | correspondent /= expected = pure (Left WrongCorrespondent)
+authorizeBrokerRequest client correspondent origin token =
+  case checkDestination client correspondent origin of
+    Left err -> pure (Left err)
+    Right () -> requestForToken client token
+
+requestForToken :: Client -> Token -> IO (Either AuthError Request)
+requestForToken (Client (Config environment _ _) owner clock _ _) token@(Token tokenOwner bearer _)
   | tokenOwner /= owner = pure (Left WrongClient)
   | otherwise = atomically $ do
       now <- clock
