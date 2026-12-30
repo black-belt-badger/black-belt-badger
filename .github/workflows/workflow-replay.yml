@@ -1,0 +1,52 @@
+name: Workflow replay
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - workflow-replay/**
+      - stack.yaml
+      - stack.yaml.lock
+      - .github/workflows/workflow-replay.yml
+  push:
+    branches: [main]
+    paths:
+      - workflow-replay/**
+      - stack.yaml
+      - stack.yaml.lock
+      - .github/workflows/workflow-replay.yml
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d
+        with:
+          ghc-version: '9.10.3'
+          stack-version: '3.11.1'
+          enable-stack: true
+          cabal-update: false
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.stack/snapshots
+          key: replay-ubuntu24-${{ runner.arch }}-ghc9.10.3-stack3.11.1-${{ hashFiles('stack.yaml.lock', 'workflow-replay/*.cabal') }}
+      - name: Test the rules and compare both CLI transcripts
+        run: |
+          set -euo pipefail
+          flags=(--system-ghc --no-install-ghc --lock-file error-on-write)
+          stack "${flags[@]}" test --ghc-options=-Werror
+          bin="$(stack "${flags[@]}" path --local-install-root)/bin/workflow-replay"
+          "$bin" | diff -u workflow-replay/test/plain.txt -
+          "$bin" --tools-56 | diff -u workflow-replay/test/tools-56.txt -
+          receipt=workflow-replay/fixtures/haskell-verification-tools.json
+          jq '.plan' "$receipt" > "$RUNNER_TEMP/plan.json"
+          jq '.observed' "$receipt" > "$RUNNER_TEMP/seen.json"
+          "$bin" --verdict "$RUNNER_TEMP/plan.json" "$RUNNER_TEMP/seen.json" | grep -Fx 'verified main'
+          jq '.observed | .checks = []' "$receipt" > "$RUNNER_TEMP/seen.json"
+          "$bin" --verdict "$RUNNER_TEMP/plan.json" "$RUNNER_TEMP/seen.json" | grep -Fx 'integrated, push CI pending'

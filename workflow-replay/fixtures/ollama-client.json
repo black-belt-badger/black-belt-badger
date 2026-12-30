@@ -1,0 +1,54 @@
+{
+  "closed_at": "2026-12-23T13:31:23Z",
+  "plan": {
+    "repository": "black-belt-badger/ollama-client",
+    "issue": 103,
+    "pr": 104,
+    "branch": "issue-103-hackage-readme",
+    "target": "main",
+    "base": "5edb86d8d272cdf19d2508658ba8fc916d0193ba",
+    "head": "2da673a1e041b21bff7ff78e1d1e275049c0009e",
+    "method": "merge",
+    "tree": "f488c5e51e2dcf5bb0b83be1e503aedf9d2f80d4",
+    "checks": [
+      {
+        "name": "CI",
+        "event": "push",
+        "level": "observed"
+      }
+    ]
+  },
+  "observed": {
+    "repository": "black-belt-badger/ollama-client",
+    "issue": 103,
+    "pr": 104,
+    "branch": "issue-103-hackage-readme",
+    "target": "main",
+    "base": "5edb86d8d272cdf19d2508658ba8fc916d0193ba",
+    "head": "2da673a1e041b21bff7ff78e1d1e275049c0009e",
+    "issue_state": "closed",
+    "merged_at": "2026-12-23T13:31:22Z",
+    "result": "5ae4cdf13c9db6b8bcf633b700b58c2f6c2d4728",
+    "tip": "5ae4cdf13c9db6b8bcf633b700b58c2f6c2d4728",
+    "tree": "f488c5e51e2dcf5bb0b83be1e503aedf9d2f80d4",
+    "ancestry": "equal",
+    "intervening": "none",
+    "checks": [
+      {
+        "name": "CI",
+        "event": "push",
+        "run": 51344521524,
+        "attempt": 1,
+        "sha": "5ae4cdf13c9db6b8bcf633b700b58c2f6c2d4728",
+        "status": "success",
+        "started": "2026-12-23T13:31:25Z",
+        "updated": "2026-12-23T13:49:21Z"
+      }
+    ],
+    "observed_at": "2026-12-23T13:49:21Z",
+    "parents": [
+      "5edb86d8d272cdf19d2508658ba8fc916d0193ba",
+      "2da673a1e041b21bff7ff78e1d1e275049c0009e"
+    ]
+  }
+}

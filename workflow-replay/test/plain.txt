@@ -1,0 +1,20 @@
+ollama-client PR #104 (merge) at 5ae4cdf13c9db6b8bcf633b700b58c2f6c2d4728
+  closed issue, no push -> integrated, push CI pending
+  green PR head -> integrated, push CI pending
+  wrong event -> integrated, push CI pending
+  ambiguous attempts -> integrated, push CI pending
+  lost merge receipt -> reconcile integration
+  changed base -> renew review
+  different tree -> reconcile integration
+  wrong parents -> reconcile integration
+  recorded push -> verified main
+sec-edgar-api PR #30 (squash) at b8e7c3704bf032c987fca420ad6a7c176b58295d
+  closed issue, no push -> integrated, push CI pending
+  green PR head -> integrated, push CI pending
+  wrong event -> integrated, push CI pending
+  ambiguous attempts -> integrated, push CI pending
+  lost merge receipt -> reconcile integration
+  changed base -> renew review
+  different tree -> reconcile integration
+  wrong parents -> reconcile integration
+  recorded push -> verified main
