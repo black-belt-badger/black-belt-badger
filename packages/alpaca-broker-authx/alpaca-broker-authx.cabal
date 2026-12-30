@@ -1,0 +1,41 @@
+cabal-version: 2.4
+name: alpaca-broker-authx
+version: 0.1.0.0
+synopsis: Scoped offline client credentials for Alpaca US Broker AuthX
+description: An injectable single-exchange AuthX boundary with scoped bearer reuse.
+category: Finance
+build-type: Simple
+tested-with: GHC ==9.10.3
+extra-doc-files: README.md
+extra-source-files:
+    stack.yaml
+    stack.yaml.lock
+    scripts/offline.sh
+
+common defaults
+  default-language: Haskell2010
+  default-extensions: OverloadedStrings
+  ghc-options: -Wall
+  build-depends:
+      base ==4.20.*
+    , bytestring ==0.12.*
+    , http-client >=0.7 && <0.8
+    , stm ==2.5.*
+
+library
+  import: defaults
+  exposed-modules: Alpaca.Broker.AuthX
+  hs-source-dirs: src
+  build-depends:
+      aeson >=2.2 && <2.3
+    , text ==2.1.*
+
+test-suite contracts
+  import: defaults
+  type: exitcode-stdio-1.0
+  main-is: Main.hs
+  hs-source-dirs: test
+  ghc-options: -threaded
+  build-depends:
+      alpaca-broker-authx
+    , http-types >=0.12 && <0.13
