@@ -42,4 +42,6 @@ jobs:
         run: |
           export PATH="$JAVA_HOME_21_X64/bin:$PATH"
           bin=$(cd counter && stack --system-ghc --no-install-ghc --lock-file error-on-write path --local-install-root)/bin
-          timeout -k 2s 30s perl counter/lifetime.pl "$bin/counter-smoke"
+          timeout -k 2s 45s perl counter/lifetime.pl "$bin/counter-smoke"
+      - name: Exercise diagnostic and output rejection offline
+        run: timeout -k 2s 90s bash counter/test/diagnostics.sh

@@ -12,7 +12,9 @@ import Data.Aeson.Types (Parser, parseEither)
 import Data.IORef (atomicModifyIORef', newIORef)
 import Evidence.JSON (decodeEvidence)
 import System.Directory (doesPathExist)
-import System.Exit (ExitCode(..))
+import System.Exit (ExitCode(..), die)
+import System.IO (hFlush, stdout)
+import System.IO.Error (catchIOError)
 import System.Posix.Signals (Handler(Catch), installHandler, sigINT, sigTERM)
 import System.Timeout (timeout)
 import Verification.Quint
@@ -115,4 +117,7 @@ main = do
   completed <- timeout (540 * 1000000) pair
   case completed of
     Nothing -> fail "Counter pair timed out"
-    Just () -> putStrLn "PASS two isolated runs, 4 generated / 3 distinct / 0 queued, belowTwo exit 12 [0,1,2], rejection controls and cleanup"
+    Just () ->
+      (putStrLn "PASS two isolated runs, 4 generated / 3 distinct / 0 queued, belowTwo exit 12 [0,1,2], rejection controls and cleanup"
+        >> hFlush stdout) `catchIOError` \err ->
+          die ("counter-smoke: stdout: " ++ show err)

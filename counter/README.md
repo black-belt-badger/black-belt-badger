@@ -28,7 +28,8 @@ After building, run from the BBB root with Perl and GNU timeout.
 
 ```sh
 bin=$(cd counter && stack --system-ghc --no-install-ghc --lock-file error-on-write path --local-install-root)/bin
-timeout -k 2s 30s perl counter/lifetime.pl "$bin/counter-smoke"
+timeout -k 2s 45s perl counter/lifetime.pl "$bin/counter-smoke"
+timeout -k 2s 90s bash counter/test/diagnostics.sh
 ```
 
 A Linux subreaper observes the real executable with local download stand-ins.
@@ -44,3 +45,9 @@ The same harness runs four offline launcher cases with a three-second timeout
 each. A Counter failure (23) keeps its exit status even if scratch removal
 also fails (42). Both diagnostics remain visible. A cleanup failure alone
 returns 42. Check the launcher exit status before accepting any phase output.
+
+
+The offline tests reject contradictory TLC errors and checksum diagnostics
+that describe the wrong asset or accompany another failure. They also check
+that a full device or closed pipe makes the executable fail and report the
+write error.

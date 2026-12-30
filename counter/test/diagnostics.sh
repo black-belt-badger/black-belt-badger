@@ -19,3 +19,19 @@ for mode in before after name status trace; do
   grep -Fq 'expected an undefined invariant' err
   echo "PASS undefined-invariant control rejects $mode"
 done
+
+check_sink() {
+  local status=0
+  "$@" 2>err || status=$?
+  test "$status" = 1
+  grep -Fq 'counter-smoke: stdout:' err
+}
+check_sink timeout 5s ./counter-smoke >/dev/full
+check_sink perl -e '
+  pipe(my $reader, my $writer) or die $!;
+  close $reader or die $!;
+  open STDOUT, ">&", $writer or die $!;
+  close $writer or die $!;
+  exec @ARGV or die $!;
+' -- timeout 5s ./counter-smoke
+echo "PASS Counter reports both failed output sinks"
