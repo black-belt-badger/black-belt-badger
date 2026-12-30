@@ -7,7 +7,7 @@ import Control.Monad.Except (MonadError, throwError)
 import Data.ByteString (ByteString)
 import Data.List (intercalate, isPrefixOf, nub, sortOn)
 import qualified Data.Map.Strict as Map
-import Data.Maybe (fromMaybe)
+import Data.Maybe (fromMaybe, isNothing)
 import qualified Data.Set as Set
 import Snapshot
 
@@ -57,6 +57,7 @@ audit scope fetch emit = do
       Delivery _ label repo n -> queue (Map.map (state . fst) index) emit (owner scope) label (qualified repo) n (Map.elems seen)
   where
     qualified repo = owner scope ++ "/" ++ repo
+    inventoriedRepos = Set.fromList (map qualified (repositories scope))
     inspect index project delivery acc@(seen, previews) c = case content c of
       Draft title -> emit ("Draft | " ++ status c ++ " | " ++ title) >> pure acc
       Pull -> emit ("Skipped PR card " ++ cardId c) >> pure acc
@@ -68,6 +69,9 @@ audit scope fetch emit = do
                                  ++ status c ++ ", archived=" ++ show (archived c))
         when (Map.member key seen) $
           throwError ("Multiple cards for " ++ key ++ " in project " ++ show project)
+        when (isNothing live && Set.member (takeWhile (/= '#') key) inventoriedRepos) $
+          throwError ("Card " ++ key ++ " in project " ++ show project
+                      ++ " is missing from its repository inventory. Re-read.")
         forM_ live $ \(original, _) -> unless (original == i) $
           throwError ("Concurrent issue change for " ++ key ++ ". Re-read.")
         added <- case state i of

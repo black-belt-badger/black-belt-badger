@@ -60,6 +60,9 @@ The audit cannot prove that a project response came from the intended board.
   [workflow replay](../workflow-replay/README.md) for that separate question.
 - On a failed read, incomplete pages, duplicate identities or inconsistent
   issue data, discard the entire report and read again. Reads are sequential.
+  A family or delivery card for an explicitly inventoried repository must
+  match an issue in that inventory, even when the repository returned zero
+  issues. Projects can also contain cards from repositories outside the scope.
   The command keeps any preceding output for diagnosis. The final diagnostic
   goes to stderr. More than 100 blockers for a reported issue exceeds the
   query window and stops the audit. Each reported blocker must appear once by
