@@ -84,3 +84,6 @@ history and run records. It does not look up objects or contact GitHub.
 
 [Decision rules](src/Replay.hs) · [Examples and controls](src/Examples.hs) ·
 [Plain output](test/plain.txt) · [Tools output](test/tools-56.txt)
+
+The CLI flushes stdout before reporting success. A write or flush failure,
+including a closed pipe, produces a diagnostic on stderr and exit status 1.

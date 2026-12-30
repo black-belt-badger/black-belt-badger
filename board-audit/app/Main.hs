@@ -12,7 +12,8 @@ import Snapshot (Scope(owner))
 import System.Environment (getArgs)
 import System.Exit (die)
 import System.FilePath ((</>))
-import System.IO (hSetEncoding, stderr, stdout, utf8)
+import System.IO.Error (catchIOError)
+import System.IO (hFlush, hSetEncoding, stderr, stdout, utf8)
 import Text.Printf (printf)
 
 main :: IO ()
@@ -33,5 +34,10 @@ main = do
   where
     run file source = do
       scope <- eitherDecodeFileStrict' file >>= either die pure
-      outcome <- runExceptT (audit scope (source (owner scope)) (liftIO . putStrLn))
-      either (die . ("ValueError: " ++)) pure outcome
+      outcome <- runExceptT (audit scope (source (owner scope)) (liftIO . writeLine))
+      case outcome of
+        Left err -> die ("ValueError: " ++ err)
+        Right () -> hFlush stdout `catchIOError` outputFailure
+
+    writeLine line = putStrLn line `catchIOError` outputFailure
+    outputFailure err = die ("board-audit: stdout: " ++ show err)
