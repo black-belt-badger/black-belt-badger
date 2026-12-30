@@ -62,7 +62,16 @@ check_cleanup
 printf 'damaged\n' > "$QUINT_TOOLS_DIR/quint-linux-amd64"
 status=0
 run_counter > "$scratch/out" 2> "$scratch/err" || status=$?
-if [[ $status != 1 || -s "$scratch/out" ]] || ! grep -Fq 'Incorrect SHA-256 for quint-linux-amd64' "$scratch/err"; then
+# Require the complete primary error. GHC may append call-stack frames.
+expected="counter-smoke: user error (Incorrect SHA-256 for quint-linux-amd64 (cache: $QUINT_TOOLS_DIR/quint-linux-amd64))"
+if [[ $status != 1 || -s "$scratch/out" ]] || ! EXPECTED="$expected" awk '
+  NR == 1 { primary = ($0 == ENVIRON["EXPECTED"]); next }
+  NR == 2 && $0 == "HasCallStack backtrace:" { stack = 1; next }
+  stack && /^  [^[:space:]].*, called at / && !ended { next }
+  /^$/ { ended = 1; next }
+  { extra = 1 }
+  END { exit !(primary && !extra) }
+' "$scratch/err"; then
   echo "Expected a digest failure, got exit $status" >&2
   cat "$scratch/err" >&2
   exit 1

@@ -122,7 +122,16 @@ if [[ $PRIMARY == 23 ]]; then
   exit 23
 fi
 if grep -qs damaged "$QUINT_TOOLS_DIR/quint-linux-amd64"; then
-  echo "Incorrect SHA-256 for quint-linux-amd64 (cache: $QUINT_TOOLS_DIR/quint-linux-amd64)" >&2
+  asset="$QUINT_TOOLS_DIR/quint-linux-amd64"
+  [[ ${DIGEST_CASE:-} != path ]] || asset="$TMPDIR/quint-linux-amd64"
+  diagnostic="counter-smoke: user error (Incorrect SHA-256 for quint-linux-amd64 (cache: $asset))"
+  case ${DIGEST_CASE:-} in
+    before) echo "unrelated primary failure" >&2 ;;
+    stdout) echo "unexpected output" ;;
+  esac
+  echo "$diagnostic" >&2
+  if [[ ${DIGEST_CASE:-} == after ]]; then echo "Quint cleanup failed" >&2; fi
+  if [[ ${DIGEST_CASE:-} == status ]]; then exit 23; fi
   exit 1
 fi
 touch "$QUINT_TOOLS_DIR"/{quint-linux-amd64,apalache.tgz}
@@ -147,4 +156,15 @@ for my $primary (0, 23) {
         die "cleanup error lost" if $cleanup && $err !~ /cleanup failed/;
         print "PASS primary $primary, cleanup $cleanup, exit $expected\n";
     }
+}
+
+
+for my $case (qw(before after path stdout status)) {
+    local @ENV{qw(ROOT PRIMARY CLEANUP DIGEST_CASE TMPDIR PATH)} =
+        ($root, 0, 0, $case, $root, "$root/bin:$ENV{PATH}");
+    my $status = system('timeout -k 1s 3s ./counter/verify.sh > "$ROOT/out" 2> "$ROOT/err"');
+    die "damaged-cache control accepted $case" if !$status || contents("$root/out") =~ /PASS damaged cache/;
+    die "expected launcher rejection for $case" unless $status == (1 << 8);
+    die "original diagnostic lost for $case" unless contents("$root/err") =~ /Incorrect SHA-256/;
+    print "PASS damaged-cache control rejects $case\n";
 }
