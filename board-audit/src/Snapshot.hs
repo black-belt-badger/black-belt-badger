@@ -9,6 +9,7 @@ import Control.Monad (unless, when)
 import Data.Aeson
 import Data.Aeson.Types (Parser, parseEither)
 import Data.ByteString (ByteString)
+import Evidence.JSON (decodeEvidence)
 import Data.Maybe (fromMaybe)
 import qualified Data.Set as Set
 
@@ -81,7 +82,7 @@ unique xs = length xs == Set.size (Set.fromList xs)
 -- Check errors before inspecting data, even if a partial data object exists.
 pages :: String -> ByteString -> Either String [Object]
 pages variables bytes = do
-  envelopes <- eitherDecodeStrict' bytes
+  envelopes <- decodeEvidence bytes
   errors <- parseEither (mapM (\o -> o .:? "errors" .!= [])) envelopes :: Either String [[Value]]
   when (null envelopes || any (not . null) errors) $
     Left ("Incomplete GitHub response for " ++ variables)
