@@ -40,5 +40,6 @@ jobs:
           ./counter/verify.sh
       - name: Exercise process ownership offline
         run: |
+          export PATH="$JAVA_HOME_21_X64/bin:$PATH"
           bin=$(cd counter && stack --system-ghc --no-install-ghc --lock-file error-on-write path --local-install-root)/bin
           timeout -k 2s 30s perl counter/lifetime.pl "$bin/counter-smoke"
