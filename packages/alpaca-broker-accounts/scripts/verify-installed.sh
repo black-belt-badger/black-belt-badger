@@ -18,3 +18,4 @@ for fixture in two-page no-progress unknown-status list-denial lookup lookup-den
   "$example" "--$fixture"
 done
 "$scratch/bin/broker-onboarding-rehearsal"
+"$scratch/bin/broker-history-rehearsal"
