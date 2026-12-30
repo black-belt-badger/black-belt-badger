@@ -29,7 +29,7 @@ clientLabel n | n == 101 || n == 201 = "same-client-label"
               | otherwise = "client-" <> T.pack (show n)
 
 order :: Int -> Text -> Int -> Value
-order n status second = object ["id" .= uuid n, "client_order_id" .= clientLabel n,
+order n status second = object ["id" .= uuid n, "symbol" .= ("FIX" :: Text), "client_order_id" .= clientLabel n,
                                 "status" .= status, "submitted_at" .= time second]
 
 fill :: UUID.UUID -> Text -> Int -> Text -> Text -> Value
@@ -79,7 +79,7 @@ main = do
       fillRead owner send = readFills send owner
       shared = order 103 "filled" 2
       compact (Scoped owner rows) = (owner, [(orderId o, clientOrderId o, orderStatus o) | o <- rows])
-      expected n s = (uuid n, clientLabel n, s)
+      expected n s = (uuid n, Just (clientLabel n), s)
   a <- script [ordersPage accountA Nothing [order 101 "filled" 4, order 102 "filled" 3, shared],
                ordersPage accountA (Just (time 3)) [shared, order 104 "Future_Order" 2]] (orderRead accountA)
   check "A ordered IDs, client references and statuses"
@@ -111,10 +111,22 @@ main = do
   script [first, fillsPage accountA (Just key) [boundary]] (fillRead accountA) >>= check "repeat fill" (Left RepeatedActivity)
   script [ordersPage accountA Nothing [order n "new" 1 | n <- [1..3]]] (orderRead accountA)
     >>= check "saturated timestamp" (Left AmbiguousOrderBoundary)
-  let foreignOrder = object ["account_id" .= accountB, "id" .= uuid 201, "status" .= ("new" :: Text),
+  let foreignOrder = object ["account_id" .= accountB, "symbol" .= ("FIX" :: Text), "id" .= uuid 201, "status" .= ("new" :: Text),
                              "submitted_at" .= time 1, "client_order_id" .= ("B-order" :: Text)]
   script [ordersPage accountA Nothing [foreignOrder]] (orderRead accountA) >>= check "foreign order" (Left WrongAccount)
   script [ordersPage accountA Nothing []] (orderRead accountA) >>= check "empty orders" (Right (Scoped accountA []))
+  let unlabeled n status = object ["id" .= uuid n, "symbol" .= ("FIX" :: Text),
+                                    "status" .= (status :: Text), "submitted_at" .= time 1]
+  sparse <- script [ordersPage accountA Nothing [unlabeled 105 "pending_review", unlabeled 106 "held"]] (orderRead accountA)
+  check "optional client labels and Trading-only status tokens"
+    (Right (accountA, [(uuid 105, Nothing, UnknownState "pending_review"), (uuid 106, Nothing, UnknownState "held")]))
+    (compact <$> sparse)
+  let orderBatch seconds = [order n "new" n | n <- seconds]
+  script [ordersPage accountA Nothing (orderBatch [8,7,6]),
+          ordersPage accountA (Just (time 7)) (orderBatch [6,5,4]),
+          ordersPage accountA (Just (time 5)) (orderBatch [4,3,2])] (orderRead accountA)
+    >>= check "order page budget" (Left PageBudget)
+  putStrLn "Verified absent client labels, Trading-only status tokens and the independent order page budget"
   let fillBatch start = [fill accountA (T.pack (show n)) 101 "partial_fill" "partially_filled" | n <- [start..start+2 :: Int]]
   script [fillsPage accountA token (fillBatch n) | (token,n) <- [(Nothing,1),(Just "3",4),(Just "6",7)]]
     (fillRead accountA) >>= check "fill page budget" (Left PageBudget)

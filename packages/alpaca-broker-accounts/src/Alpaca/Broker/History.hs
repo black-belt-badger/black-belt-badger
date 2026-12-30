@@ -32,14 +32,14 @@ instance FromJSON FillKind where
     "partial_fill" -> PartialFill
     _ -> UnknownFill s
 
-data OrderRow = OrderRow { orderId :: UUID.UUID, clientOrderId :: Text, orderStatus :: StateToken
+data OrderRow = OrderRow { orderId :: UUID.UUID, clientOrderId :: Maybe Text, orderStatus :: StateToken
                          , submittedAt :: UTCTime } deriving (Eq, Show)
 
 -- Order snapshots are normally scoped by path. Check an explicit owner when supplied.
 data WireOrder = WireOrder (Maybe UUID.UUID) OrderRow
 instance FromJSON WireOrder where
   parseJSON = withObject "Broker order" $ \o -> WireOrder <$> o .:? "account_id" <*>
-    (OrderRow <$> o .: "id" <*> o .: "client_order_id" <*> o .: "status" <*> o .: "submitted_at")
+    (OrderRow <$> o .: "id" <*> o .:? "client_order_id" <*> o .: "status" <*> o .: "submitted_at")
 
 data FillRow = FillRow { activityId :: Text, fillOrderId :: UUID.UUID, fillKind :: FillKind
                        , executionOrderStatus :: StateToken } deriving (Eq, Show)
