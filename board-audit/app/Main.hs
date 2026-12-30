@@ -4,7 +4,7 @@ import Collector (installCancellation, requestSeconds)
 import Audit (audit)
 import Control.Monad.IO.Class (liftIO)
 import Control.Monad.Except (runExceptT, throwError)
-import Data.Aeson (eitherDecodeFileStrict')
+import Evidence.JSON (decodeEvidence)
 import qualified Data.ByteString as BS
 import Data.IORef (newIORef, atomicModifyIORef')
 import GHC.IO.Encoding (setLocaleEncoding)
@@ -37,7 +37,7 @@ main = do
     _ -> die "usage: board-audit offline SCOPE.json DIRECTORY | board-audit live SCOPE.json"
   where
     run file source = do
-      scope <- eitherDecodeFileStrict' file >>= either die pure
+      scope <- BS.readFile file >>= either (die . ((file ++ ": ") ++)) pure . decodeEvidence
       outcome <- runExceptT (audit scope (source (owner scope)) (liftIO . writeLine))
       case outcome of
         Left err -> die ("ValueError: " ++ err)

@@ -7,6 +7,8 @@ module Replay
 
 import Data.Aeson
 import Data.Aeson.Types (Parser)
+import qualified Data.ByteString as BS
+import Evidence.JSON (decodeEvidence)
 import Data.Char (isHexDigit, toLower)
 import Data.Time (UTCTime)
 import System.Exit (die)
@@ -95,7 +97,7 @@ verdict plan seen
     push = "push"
 
 readReceipt :: FromJSON a => FilePath -> IO a
-readReceipt path = eitherDecodeFileStrict' path >>= either (die . ((path ++ ": ") ++)) pure
+readReceipt path = BS.readFile path >>= either (die . ((path ++ ": ") ++)) pure . decodeEvidence
 
 oid :: String -> Parser String
 oid s | fullOid s = pure s

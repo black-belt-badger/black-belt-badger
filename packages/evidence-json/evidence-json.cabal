@@ -1,0 +1,13 @@
+cabal-version: 3.0
+name: evidence-json
+version: 0.1.0.0
+build-type: Simple
+synopsis: Decode unambiguous JSON evidence for BBB tools
+
+library
+  default-language: Haskell2010
+  ghc-options: -Wall -Wcompat
+  hs-source-dirs: src
+  exposed-modules: Evidence.JSON
+  build-depends: base >=4.20 && <5, aeson >=2.2 && <2.3, bytestring,
+                 attoparsec >=0.14 && <0.15, attoparsec-aeson >=2.2 && <2.3

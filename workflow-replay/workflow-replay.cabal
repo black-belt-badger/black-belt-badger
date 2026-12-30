@@ -14,6 +14,7 @@ common settings
 library
   import: settings
   hs-source-dirs: src
+  build-depends: bytestring, evidence-json
   exposed-modules: Replay, Examples
   other-modules: Paths_workflow_replay
   autogen-modules: Paths_workflow_replay

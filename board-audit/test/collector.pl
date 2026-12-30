@@ -15,6 +15,7 @@ sub contents {
 # Inject bytes on the third request. A successful response is an otherwise
 # valid page, so accepting replacement characters would change the report.
 my %responses = (
+    'duplicate' => [0, 'duplicate', ''],
     'failed-bad-stdout' => [23, 'bad', "fixture failed"],
     'failed-bad-stderr' => [23, 'page', "bad\xff tail"],
     'failed-empty-stderr' => [23, 'page', ""],
@@ -41,6 +42,8 @@ if ($0 =~ m{/gh$}) {
             my $page = contents("$ENV{EXAMPLE}/03.json");
             $page =~ s/Check caf/synthetic-private-marker\xff/ or die "missing title"
                 if $stdout eq 'bad';
+            $page =~ s/"data":/"errors":[], "err\\u006frs":[{"message":"failure"}], "data":/ or die "missing envelope"
+                if $stdout eq 'duplicate';
             print $page;
             print STDERR $stderr;
             exit $code;
@@ -103,7 +106,11 @@ sub check_case {
         for (@calls) { die "child $_ still present" if -e "/proc/$_" }
         my $out = contents("$dir/out");
         my $err = contents("$dir/err");
-        if (exists $errors{$mode}) {
+        if ($mode eq 'duplicate') {
+            $status == (1 << 8) or die "expected CLI exit 1";
+            $out eq "2 issues | {'CLOSED': 1, 'OPEN': 1}\n" or die "unexpected report prefix";
+            $err =~ /duplicate key: "errors"/ or die "missing duplicate-key diagnostic: $err";
+        } elsif (exists $errors{$mode}) {
             $status == (1 << 8) or die "expected CLI exit 1";
             $out eq "2 issues | {'CLOSED': 1, 'OPEN': 1}\n" or die "unexpected report prefix";
             $err eq "ValueError: $errors{$mode}\n" or die "unexpected diagnostic: $err";
