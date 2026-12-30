@@ -10,6 +10,8 @@ Use the [maintainer, delegation and review policy](docs/maintainer-policy.md) to
 
 [Audit project cards](board-audit/README.md) against repository issues. Start with the synthetic offline example. The command can preview status changes and has no write mode.
 
+[Check the Counter model](counter/README.md) with `./counter/verify.sh` to exercise the public Quint runner from a separate Stack project.
+
 ## Start with a question that can change the answer
 
 For each requirement, ask the owner for a goal, an example and a boundary case. Have an independent reader predict the boundary result before seeing the implementation. If two readings predict different outcomes, record the owner’s decision, the stable requirement ID, its scope and the revision it supersedes. An agent can propose wording, write a model and investigate a disagreement. A change to what was promised needs an explicit decision.
