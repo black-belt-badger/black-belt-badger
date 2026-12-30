@@ -1,0 +1,33 @@
+[
+  {
+    "data": {
+      "repository": {
+        "issues": {
+          "totalCount": 1,
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": null
+          },
+          "nodes": [
+            {
+              "id": "demo-1",
+              "number": 1,
+              "repository": {
+                "nameWithOwner": "example/sample-demo"
+              },
+              "state": "OPEN",
+              "stateReason": null,
+              "parent": {
+                "number": 1,
+                "repository": {
+                  "nameWithOwner": "example/sample-api"
+                }
+              },
+              "url": "https://example.invalid/example/sample-demo/issues/1"
+            }
+          ]
+        }
+      }
+    }
+  }
+]

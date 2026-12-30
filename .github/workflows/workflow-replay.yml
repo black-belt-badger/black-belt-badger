@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - workflow-replay/**
+      - board-audit/**
       - stack.yaml
       - stack.yaml.lock
       - .github/workflows/workflow-replay.yml
@@ -11,6 +12,7 @@ on:
     branches: [main]
     paths:
       - workflow-replay/**
+      - board-audit/**
       - stack.yaml
       - stack.yaml.lock
       - .github/workflows/workflow-replay.yml
@@ -32,10 +34,11 @@ jobs:
           stack-version: '3.11.1'
           enable-stack: true
           cabal-update: false
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: ~/.stack/snapshots
-          key: replay-ubuntu24-${{ runner.arch }}-ghc9.10.3-stack3.11.1-${{ hashFiles('stack.yaml.lock', 'workflow-replay/*.cabal') }}
+          key: replay-ubuntu24-${{ runner.arch }}-ghc9.10.3-stack3.11.1-${{ hashFiles('stack.yaml.lock', 'workflow-replay/*.cabal', 'board-audit/*.cabal') }}
+          restore-keys: replay-ubuntu24-${{ runner.arch }}-ghc9.10.3-stack3.11.1-${{ hashFiles('stack.yaml.lock', 'workflow-replay/*.cabal') }}
       - name: Test the rules and compare both CLI transcripts
         run: |
           set -euo pipefail
@@ -50,3 +53,17 @@ jobs:
           "$bin" --verdict "$RUNNER_TEMP/plan.json" "$RUNNER_TEMP/seen.json" | grep -Fx 'verified main'
           jq '.observed | .checks = []' "$receipt" > "$RUNNER_TEMP/seen.json"
           "$bin" --verdict "$RUNNER_TEMP/plan.json" "$RUNNER_TEMP/seen.json" | grep -Fx 'integrated, push CI pending'
+      - name: Audit synthetic pages offline and reject a partial response
+        run: |
+          set -euo pipefail
+          bin="$(stack --system-ghc --no-install-ghc --lock-file error-on-write path --local-install-root)/bin/board-audit"
+          sample=board-audit/example
+          pages=$(mktemp -d)
+          cp "$sample"/[0-9][0-9].json "$pages/"
+          PATH="" LC_ALL=C "$bin" offline "$sample/scope.json" "$pages" | diff -u "$sample/report.txt" -
+          jq '.[0:1]' "$sample/03.json" > "$pages/03.json"
+          rc=0
+          PATH="" "$bin" offline "$sample/scope.json" "$pages" > "$pages/out" 2> "$pages/err" || rc=$?
+          test "$rc" = 1
+          head -n 1 "$sample/report.txt" | diff -u - "$pages/out"
+          grep -Fx 'ValueError: Incomplete or changing inventory. Re-read before drawing conclusions.' "$pages/err"

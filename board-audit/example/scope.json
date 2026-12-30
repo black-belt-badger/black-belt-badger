@@ -1,0 +1,6 @@
+{
+  "owner": "example",
+  "repositories": ["sample-api", "sample-demo"],
+  "families": [{"project": 3, "prefix": "sample"}],
+  "delivery": {"project": 4, "label": "Sample", "parentRepository": "sample-api", "parentIssue": 1}
+}

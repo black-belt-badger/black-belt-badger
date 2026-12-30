@@ -1,0 +1,69 @@
+# Read-only board audit
+
+Which closed issues still have active cards? Which open issues are missing,
+parked or blocked? Compare repository issues with project cards without
+editing a project. The command never applies a preview.
+
+## Start offline
+
+From the repository root with Stack 3.11.1 and GHC 9.10.3, run
+
+```sh
+stack test board-audit
+stack run board-audit -- offline board-audit/example/scope.json board-audit/example
+```
+
+Stack may fetch build dependencies. The offline executable reads only its
+scope and numbered local files. The [synthetic report](example/report.txt)
+distinguishes issue 1 in two repositories. One is closed and the other is
+open. Only the open blocker appears beside the demo. Try removing the last
+page of a **copy** of [03.json](example/03.json). The command prints the
+issue summary, rejects the partial project inventory and exits 1.
+
+## Read a live scope
+
+Keep the scope and any real responses outside the checkout. Titles, project
+membership and dependencies can be private even for public packages. Use
+an authenticated GitHub CLI with read access to the relevant repositories
+and organization projects. Only use live mode when authorized to read them.
+
+```sh
+stack run board-audit -- live /path/to/scope.json
+```
+
+Start from [scope.json](example/scope.json). Set the organization login in
+`owner` and list the short repository names in `repositories`. Each family
+has a project number and a repository prefix. For instance, `sample` selects
+`sample-*` for its membership totals. The optional `delivery` project adds
+a queue, missing issue lists and the open blockers of one parent's children.
+Its `label` names the parent in the report. Use the short repository name
+and issue number in `parentRepository` and `parentIssue`. A delivery project
+requires Status options Ready, In Progress, In testing and Done, plus a
+Horizon field with Parked. Family projects require Done only.
+
+Live mode calls the two fixed [GraphQL queries](app/GitHub.hs) through
+`gh api graphql --paginate --slurp`. It reads repositories in scope order,
+then family projects in order, then delivery if configured. Offline mode uses
+one JSON array of those response pages per request, starting at `01.json`.
+Keep the same order and scope as the capture. The files are trusted inputs.
+The audit cannot prove that a project response came from the intended board.
+
+## Read the result
+
+- A family preview requires a matching closed issue, a recorded reason and
+  an unarchived card outside Done. Preserve duplicate and declined dispositions.
+  Archived cards count toward membership. Drafts and PRs stay separate.
+- A delivery queue excludes parked, archived, closed and outside work. The
+  separate dependency section can still show blocked children outside the queue.
+- Exit zero means collection and comparison finished. Check the report for
+  exceptions. A closed issue provides no evidence about landed CI. Use the
+  [workflow replay](../workflow-replay/README.md) for that separate question.
+- On a failed read, incomplete pages, duplicate identities or inconsistent
+  issue data, discard the entire report and read again. Reads are sequential.
+  The command keeps any preceding output for diagnosis. The final diagnostic
+  goes to stderr. More than 100 blockers for a reported issue exceeds the
+  query window and stops the audit.
+
+The [tests](test/Spec.hs) cover an unchanged report, an active card,
+an archived card, concurrent drift, missing and repeated pages or items,
+GraphQL errors and an empty response. CI runs only on synthetic data.
