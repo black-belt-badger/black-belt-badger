@@ -13,7 +13,7 @@ This private installed consumer links the public libraries from the AuthX and Br
 
 ## Offline evidence
 
-The build extracts the AuthX, Accounts and consumer archives into fresh sibling directories. Stack installs from that extracted project. From an empty run directory the verifier executes the earlier account, event, history and reporting examples and then the composed consumer. Its exchanges are ordered and counted. Account A is active at fake second 0. Account B is rejected at second 9 using the same bearer. At second 10, exactly one refresh supplies the replacement bearer. A mismatched correspondent reaches no Broker transport, an A lookup receiving B fails identity validation, and both HTTP 403 and 429 stop after one GET. At second 20 a failed refresh reaches no Broker transport. The fixture accepts only a fixed output line.
+The build extracts the AuthX, Accounts and consumer archives into fresh sibling directories. Stack installs from that extracted project. From an empty run directory the verifier executes the earlier account, event, history and reporting examples and then the composed consumer. Its exchanges are ordered and counted. Account A is active at fake second 0. Account B is rejected at second 9 using the same bearer. At second 10, exactly one refresh supplies the replacement bearer. Mismatched correspondents and origins leave the issuer count unchanged with a cold, warm or expired cache. An A lookup receiving B fails identity validation. Both HTTP 403 and 429 stop after one GET. At second 20 a failed refresh reaches no Broker transport. The fixture accepts only a fixed output line.
 
 From this directory with the locked dependencies prepared, run:
 

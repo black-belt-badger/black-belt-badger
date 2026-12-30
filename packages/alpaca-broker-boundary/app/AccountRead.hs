@@ -15,13 +15,9 @@ data ReadError = Authentication Auth.AuthError | Lookup LookupError deriving (Eq
 readAccount :: Auth.Client -> Auth.Correspondent -> (Request -> IO (Int, ByteString))
             -> UUID.UUID -> IO (Either ReadError Account)
 readAccount client correspondent send key = do
-  acquired <- Auth.acquireToken client
-  case acquired of
+  authorized <- Auth.acquireBrokerRequest client correspondent (snd (Auth.origins Auth.Sandbox))
+  case authorized of
     Left err -> pure (Left (Authentication err))
-    Right token -> do
-      authorized <- Auth.authorizeBrokerRequest client correspondent (snd (Auth.origins Auth.Sandbox)) token
-      case authorized of
-        Left err -> pure (Left (Authentication err))
-        Right template -> do
-          let dispatch operation = send template { path = path operation, queryString = queryString operation }
-          first Lookup <$> lookupAccount dispatch key
+    Right template -> do
+      let dispatch operation = send template { path = path operation, queryString = queryString operation }
+      first Lookup <$> lookupAccount dispatch key
