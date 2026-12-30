@@ -4,13 +4,15 @@ on:
     branches: [main]
     paths:
       - packages/alpaca-broker-accounts/**
-      - packages/alpaca-broker-authx/scripts/offline.sh
+      - packages/alpaca-broker-authx/**
+      - packages/alpaca-broker-boundary/**
       - .github/workflows/broker-accounts.yml
   push:
     branches: [main]
     paths:
       - packages/alpaca-broker-accounts/**
-      - packages/alpaca-broker-authx/scripts/offline.sh
+      - packages/alpaca-broker-authx/**
+      - packages/alpaca-broker-boundary/**
       - .github/workflows/broker-accounts.yml
 
 permissions:
@@ -19,7 +21,7 @@ permissions:
 defaults:
   run:
     shell: bash
-    working-directory: packages/alpaca-broker-accounts
+    working-directory: packages/alpaca-broker-boundary
 
 jobs:
   contracts:
@@ -40,8 +42,8 @@ jobs:
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25
         with:
           path: ~/.stack/snapshots
-          key: broker-accounts-ubuntu22-${{ runner.arch }}-ghc9.10.3-${{ hashFiles('packages/alpaca-broker-accounts/stack.yaml.lock', 'packages/alpaca-broker-accounts/*.cabal') }}
+          key: broker-accounts-ubuntu22-${{ runner.arch }}-ghc9.10.3-${{ hashFiles('packages/alpaca-broker-boundary/stack.yaml.lock', 'packages/alpaca-broker-*/*.cabal') }}
       - name: Fetch and build locked dependencies
         run: stack --system-ghc --no-install-ghc --lock-file=error-on-write build --test --only-dependencies
-      - name: Install the source archive and run all Broker account fixtures offline
-        run: bash ../alpaca-broker-authx/scripts/offline.sh bash scripts/verify-installed.sh
+      - name: Install three source archives and run all Broker fixtures offline
+        run: bash ../alpaca-broker-authx/scripts/offline.sh bash scripts/verify-archives.sh

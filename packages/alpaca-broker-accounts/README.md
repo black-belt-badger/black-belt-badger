@@ -60,4 +60,4 @@ Sandbox entitlements and real PDF retrieval are deferred. The example uses a syn
 
 ## Full offline verification
 
-From this package directory run `bash ../alpaca-broker-authx/scripts/offline.sh bash scripts/verify-installed.sh`. CI uses the same command to install from the Cabal source archive and exercise all seven account cases and the onboarding, order-history and reporting rehearsals. US Broker sandbox access is pending. A live read requires separate maintainer authorization.
+From this package directory run `bash ../alpaca-broker-authx/scripts/offline.sh bash scripts/verify-installed.sh`. This command installs the Accounts source archive and runs its seven account cases and the onboarding, order-history and reporting rehearsals. Broker Accounts CI runs the same installed fixtures while rebuilding the [composed AuthX consumer](../alpaca-broker-boundary/README.md) from three archives. US Broker sandbox access is pending. A live read requires separate maintainer authorization.
