@@ -1,0 +1,25 @@
+cabal-version: 2.4
+name: alpaca-broker-accounts
+version: 0.1.0.0
+synopsis: Offline US Broker account listing
+build-type: Simple
+extra-doc-files: README.md
+extra-source-files: stack.yaml stack.yaml.lock
+
+common defaults
+  default-language: Haskell2010
+  default-extensions: OverloadedStrings
+  ghc-options: -Wall
+  build-depends: base ==4.20.*, uuid-types >=1.0 && <1.1, http-client >=0.7 && <0.8
+
+library
+  import: defaults
+  exposed-modules: Alpaca.Broker.Accounts
+  hs-source-dirs: src
+  build-depends: aeson >=2.2 && <2.3, bytestring ==0.12.*, containers, text ==2.1.*, time
+
+executable broker-accounts-empty-list
+  import: defaults
+  main-is: Main.hs
+  hs-source-dirs: example
+  build-depends: alpaca-broker-accounts, aeson, bytestring, http-types, text
