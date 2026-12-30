@@ -23,3 +23,10 @@ executable broker-accounts-empty-list
   main-is: Main.hs
   hs-source-dirs: example
   build-depends: alpaca-broker-accounts, aeson, bytestring, http-types, text
+
+executable broker-onboarding-rehearsal
+  import: defaults
+  main-is: Main.hs
+  other-modules: Replay
+  hs-source-dirs: onboarding
+  build-depends: alpaca-broker-accounts, aeson, bytestring, containers, text

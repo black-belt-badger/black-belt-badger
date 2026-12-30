@@ -20,6 +20,14 @@ bash "$offline" stack --system-ghc --no-install-ghc --lock-file=error-on-write -
 
 The isolation helper prints its interface and route checks before launching the program. The list client follows the default descending creation-time order in the [Broker list reference](https://docs.alpaca.markets/us/reference/getallaccounts). A short page ends the list. A full page whose boundary cannot advance yields a pagination error.
 
+## Synthetic onboarding and account events
+
+Run the installed `broker-onboarding-rehearsal` for issue #37. Two fictional account IDs start in `SUBMITTED`. Both enter `APPROVAL_PENDING`. One goes through `APPROVED` to `ACTIVE`, and the other reaches `REJECTED`. The rehearsal uses the [Broker account status vocabulary](https://docs.alpaca.markets/us/docs/accounts-statuses).
+
+The local source supplies decoded account-status events for a single fictional correspondent. Each invocation has its own event-ID history. On disconnect the consumer requests an overlapping v1 `since_ulid` window. It counts every frame and applies each distinct transition once, including distinct IDs in the same millisecond. A second run selects both `since_ulid` and `until_ulid` and checks the same transitions and final states on server close. The fixture budgets are five fake seconds, eight data frames and one reconnect.
+
+Scripted account-by-ID reads through `lookupAccount` confirm both final states and detect a stale snapshot. Every read uses one synthetic response. The rehearsal starts after fictional submission and models decoded deliveries in memory. HTTP onboarding, identity documents, wire-format SSE, credentials and live access are outside its scope.
+
 ## Full offline verification
 
-From this package directory run `bash ../alpaca-broker-authx/scripts/offline.sh bash scripts/verify-installed.sh`. CI uses the same command to install from the Cabal source archive and exercise all seven cases. US Broker sandbox access is pending. A live read requires separate maintainer authorization.
+From this package directory run `bash ../alpaca-broker-authx/scripts/offline.sh bash scripts/verify-installed.sh`. CI uses the same command to install from the Cabal source archive and exercise all seven account cases and the onboarding rehearsal. US Broker sandbox access is pending. A live read requires separate maintainer authorization.

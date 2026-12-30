@@ -17,3 +17,4 @@ for fixture in two-page no-progress unknown-status list-denial lookup lookup-den
   echo "Running --$fixture"
   "$example" "--$fixture"
 done
+"$scratch/bin/broker-onboarding-rehearsal"
