@@ -8,6 +8,7 @@ import Data.ByteString (ByteString)
 import Data.List (intercalate, isPrefixOf, nub, sortOn)
 import qualified Data.Map.Strict as Map
 import Data.Maybe (fromMaybe)
+import qualified Data.Set as Set
 import Snapshot
 
 -- Preserve the first appearance of each disposition in the input.
@@ -53,7 +54,7 @@ audit scope fetch emit = do
         emit ("  " ++ ref i ++ " " ++ state i ++ maybe "" (' ' :) (reason i))
     case board of
       Family _ _ -> pure ()
-      Delivery _ label repo n -> queue emit (owner scope) label (qualified repo) n (Map.elems seen)
+      Delivery _ label repo n -> queue (Map.map (state . fst) index) emit (owner scope) label (qualified repo) n (Map.elems seen)
   where
     qualified repo = owner scope ++ "/" ++ repo
     inspect index project delivery acc@(seen, previews) c = case content c of
@@ -81,11 +82,12 @@ audit scope fetch emit = do
         pure (Map.insert key c seen, previews + added)
 
 queue :: MonadError String m
-      => (String -> m ()) -> String -> String -> String -> Int -> [Card] -> m ()
-queue emit org label repo n cards = do
+      => Map.Map String String -> (String -> m ()) -> String -> String -> String -> Int -> [Card] -> m ()
+queue knownStates emit org label repo n cards = do
   let tickets = [(c, i, title, links) | c <- cards, Ticket i title links <- [content c]]
       blocked i links = case links of
-        Just (total, nodes) | total == length nodes ->
+        Just (total, nodes) | total <= 100 && total == length nodes -> do
+          _ <- foldM (validateBlocker i) Set.empty nodes
           pure $ intercalate ", " [key | (key, "OPEN") <- nodes]
         _ -> throwError ("Incomplete blockers for " ++ ref i)
   forM_ active $ \stage -> do
@@ -102,3 +104,14 @@ queue emit org label repo n cards = do
     when (state i == "OPEN" && parent i == Just (repo ++ "#" ++ show n)) $ do
       dependencies <- blocked i links
       unless (null dependencies) $ emit (ref i ++ " | " ++ dependencies)
+  where
+    validateBlocker ticket seen (key, blockerState) = do
+      let context = key ++ " on " ++ ref ticket
+      when (Set.member key seen) $
+        throwError ("Duplicate blocker " ++ key ++ " for " ++ ref ticket)
+      unless (blockerState `elem` ["OPEN", "CLOSED"]) $
+        throwError ("Unknown blocker state " ++ blockerState ++ " for " ++ context)
+      forM_ (Map.lookup key knownStates) $ \known ->
+        unless (blockerState == known) $
+          throwError ("Conflicting blocker state for " ++ context)
+      pure (Set.insert key seen)

@@ -62,7 +62,9 @@ The audit cannot prove that a project response came from the intended board.
   issue data, discard the entire report and read again. Reads are sequential.
   The command keeps any preceding output for diagnosis. The final diagnostic
   goes to stderr. More than 100 blockers for a reported issue exceeds the
-  query window and stops the audit.
+  query window and stops the audit. Each reported blocker must appear once by
+  repository and issue number, carry an OPEN or CLOSED state, and agree with
+  the repository inventory when present. External blockers are supported.
 
 The [tests](test/Spec.hs) cover an unchanged report, an active card,
 an archived card, concurrent drift, missing and repeated pages or items,
