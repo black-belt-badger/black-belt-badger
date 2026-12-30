@@ -48,6 +48,26 @@ one JSON array of those response pages per request, starting at `01.json`.
 Keep the same order and scope as the capture. The files are trusted inputs.
 The audit cannot prove that a project response came from the intended board.
 
+### Live read deadline and cancellation on Linux
+
+Each launched `gh` request has 60 seconds to deliver stdout and stderr and
+exit. Set `BOARD_AUDIT_GH_TIMEOUT_SECONDS` to an integer from 1 to 3600 to
+adjust this budget. The threaded collector drains both streams concurrently
+and checks child exit after EOF. A deadline failure stops the audit.
+
+Live mode handles SIGINT and SIGTERM directed at the audit process. The
+first signal cancels the owner. Cleanup sends SIGKILL to an outstanding
+direct child and polls for its exit for up to two additional seconds.
+Repeated cancellation signals leave that cleanup running. Success requires
+every request to finish, the last child to be reaped, and stdout to flush.
+A signal delivered after that point can race with normal process exit.
+Treat partial output from a failed or interrupted audit as diagnostic only.
+
+The deadline starts after local process creation. If the kernel cannot
+complete child exit within the cleanup window, the audit reports a cleanup
+error. Use a supervising service or container to cover process creation,
+forced termination of the audit itself, or descendants started by helpers.
+
 ## Read the result
 
 - A family preview requires a matching closed issue, a recorded reason and

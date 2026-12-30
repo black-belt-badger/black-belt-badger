@@ -1,25 +1,27 @@
 module GitHub (readGitHub) where
 
+import Collector (collect)
 import Data.ByteString (ByteString)
 import qualified Data.Text as Text
-import Data.Text.Encoding (encodeUtf8)
+import Data.Text.Encoding (decodeUtf8With)
+import Data.Text.Encoding.Error (lenientDecode)
 import Snapshot (Request(..))
 import System.Exit (ExitCode(..))
-import System.Process (readProcessWithExitCode)
 
 -- Queries are compiled into the binary. Only variables come from the scope.
-readGitHub :: String -> Request -> IO (Either String ByteString)
-readGitHub org request = do
+readGitHub :: Int -> String -> Request -> IO (Either String ByteString)
+readGitHub seconds org request = do
   let (query, variables) = case request of
         Issues repo -> (issues, ["-f", "repo=" ++ repo])
         Cards n delivery -> (cards, ["-F", "project=" ++ show n, "-F",
                                      if delivery then "delivery=true" else "delivery=false"])
       args = ["api", "graphql", "--paginate", "--slurp", "-f", "query=" ++ query,
               "-f", "owner=" ++ org] ++ variables
-  (code, out, err) <- readProcessWithExitCode "gh" args ""
-  pure $ case code of
-    ExitSuccess -> Right (encodeUtf8 (Text.pack out))
-    ExitFailure n -> Left ("GitHub read failed (" ++ show n ++ "): " ++ err)
+  outcome <- collect seconds args
+  pure $ case outcome of
+    Nothing -> Left ("GitHub read timed out after " ++ show seconds ++ "s")
+    Just (ExitSuccess, out, _) -> Right out
+    Just (ExitFailure n, _, err) -> Left ("GitHub read failed (" ++ show n ++ "): " ++ Text.unpack (decodeUtf8With lenientDecode err))
 
 issues :: String
 issues = unlines
