@@ -7,6 +7,7 @@ module Alpaca.Broker.Accounts
   , listAccounts
   ) where
 
+import Alpaca.Broker.Request (sandboxGet)
 import Data.Aeson (FromJSON (parseJSON), eitherDecodeStrict', withObject, withText, (.:), (.:?))
 import Data.ByteString (ByteString)
 import qualified Data.ByteString.Char8 as BS
@@ -15,7 +16,7 @@ import Data.Text (Text)
 import Data.Time (UTCTime, defaultTimeLocale, formatTime)
 import qualified Data.UUID.Types as UUID
 import Network.HTTP.Client
-  ( Request, defaultRequest, host, method, path, port, redirectCount, secure, setQueryString )
+  ( Request, path, setQueryString )
 
 data AccountStatus = Submitted | ApprovalPending | Approved | Rejected | Active | UnknownStatus Text
   deriving (Eq, Show)
@@ -73,14 +74,7 @@ listAccounts send = fetch Nothing Set.empty []
     timestamp = BS.pack . formatTime defaultTimeLocale "%Y-%m-%dT%H:%M:%S%QZ"
 
 accountsRequest :: Request
-accountsRequest = defaultRequest
-  { method = "GET"
-  , secure = True
-  , host = "broker-api.sandbox.alpaca.markets"
-  , port = 443
-  , path = "/v1/accounts"
-  , redirectCount = 0
-  }
+accountsRequest = sandboxGet "/v1/accounts"
 
 data LookupError = LookupDenied | LookupStatus Int | InvalidLookupResponse
   deriving (Eq, Show)

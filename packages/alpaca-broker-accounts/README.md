@@ -28,6 +28,22 @@ The local source supplies decoded account-status events for a single fictional c
 
 Scripted account-by-ID reads through `lookupAccount` confirm both final states and detect a stale snapshot. Every read uses one synthetic response. The rehearsal starts after fictional submission and models decoded deliveries in memory. HTTP onboarding, identity documents, wire-format SSE, credentials and live access are outside its scope.
 
+## Order and fill history
+
+Run the installed `broker-history-rehearsal` for issue #38. It reads two synthetic accounts with the same client order label, checks the account and attributes of every returned row, and rejects a foreign fill injected into the second page. Only scripted GETs run. Sandbox access, live response compatibility, and entitlements are deferred.
+
+| Concept | Trading | Broker history projection |
+| --- | --- | --- |
+| Account routing | Orders use `/v2/orders`. Activities use `/v2/account/activities`. The credential selects the account. | Orders use `/v1/trading/accounts/{account_id}/orders`. Activities use `/v1/accounts/activities` with both `account_id` and `activity_types=FILL` on every page. The result retains the requested account UUID. |
+| Identity | Trading’s sparse `Order` has optional order and client IDs. | A joinable order row requires the order UUID. The client label can recur in another account. Fills join on account and order UUID; each execution has a separate opaque activity ID. Multiple executions can belong to one order. |
+| Status | Trading’s read model uses `Token` for known and unfamiliar wire strings. Its lifecycle `Status` covers a closed set of states. | The known/unknown read representation applies to snapshot `status` and activity `order_status`. Execution `type` has its own vocabulary, including `partial_fill`. Unknown values retain their original spelling. |
+| Reusable types | UUID and `UTCTime` apply directly. Trading’s `Decimal` can represent exact prices and quantities in a larger projection. | This slice uses UUID and UTC time. Broker-specific types carry account scope, order-to-fill links, statuses and opaque activity IDs. It adds no Trading package dependency. Prices, quantities and wire-level parity for the complete Trading order record are outside this projection. |
+| Pagination | The Haskell Trading order builder requests one page and supports time or order-ID bounds. Trading activity history uses a last-activity-ID token. | Broker orders use exclusive submission-time bounds. Broker fills use the last activity ID as `page_token`. Credentials, request builders and continuation parameters are specific to the endpoint. |
+
+The order fixture requests all statuses in descending order. An exclusive cut at the oldest timestamp could skip tied orders. On a full page the reader chooses the next distinct **newer** timestamp as its exclusive upper bound, rereads the boundary group, and merges matching order UUIDs. A page entirely at one timestamp yields `AmbiguousOrderBoundary`. This bounded rehearsal assumes stable scripted pages and makes no live snapshot-consistency guarantee. A Broker order without an owner field inherits its route scope. An explicit conflicting owner fails the read. The activity projection requires an explicit matching owner on every fill. Both readers stop after at most three GETs of three rows and report a typed error if coverage cannot be established.
+
+See the pinned [Trading order model](https://github.com/black-belt-badger/alpaca-trading-api/blob/51fd34051614611c58e32f5ca06d9c21ae640259/src/Alpaca/Trading/Orders.hs), [Trading lifecycle model](https://github.com/black-belt-badger/alpaca-trading-api/blob/51fd34051614611c58e32f5ca06d9c21ae640259/src/Alpaca/Trading/OrderLifecycle.hs), [Broker orders](https://docs.alpaca.markets/us/reference/getallordersforaccount), [Broker activities](https://docs.alpaca.markets/us/reference/getaccountactivities) and [Trading activities](https://docs.alpaca.markets/us/reference/getaccountactivities-2).
+
 ## Full offline verification
 
-From this package directory run `bash ../alpaca-broker-authx/scripts/offline.sh bash scripts/verify-installed.sh`. CI uses the same command to install from the Cabal source archive and exercise all seven account cases and the onboarding rehearsal. US Broker sandbox access is pending. A live read requires separate maintainer authorization.
+From this package directory run `bash ../alpaca-broker-authx/scripts/offline.sh bash scripts/verify-installed.sh`. CI uses the same command to install from the Cabal source archive and exercise all seven account cases and both the onboarding and order-history rehearsals. US Broker sandbox access is pending. A live read requires separate maintainer authorization.
