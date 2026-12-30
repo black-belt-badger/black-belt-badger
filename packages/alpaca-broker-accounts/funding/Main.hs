@@ -87,6 +87,8 @@ main = do
   run [transfers 200 (replicate 10 withdrawal)] >>= check "Truncated history" (Left IncompleteHistory)
   run [transfers 200 [], journals "to_account" [journal firm owner "executed" "JPY"]]
     >>= check "Foreign currency" (Left UnsupportedCurrency)
+  run [transfers 200 [], journals "to_account" [journal firm owner "activity_created" "USD"]]
+    >>= check "JNLC v2 status requires separate settlement evidence" (Left UnknownStatus)
   run [transfers 200 [], journals "to_account" [journal owner firm "executed" "USD"]]
     >>= check "Mismatched journal scope" (Left WrongAccount)
   check "Equal totals with wrong amounts" (Left LedgerMismatch)
