@@ -1,0 +1,56 @@
+name: Verify the Broker inventory
+
+on:
+  pull_request:
+    paths:
+      - docs/alpaca-us-broker-sandbox.md
+      - .github/workflows/broker-inventory.yml
+  push:
+    branches: [main]
+    paths:
+      - docs/alpaca-us-broker-sandbox.md
+      - .github/workflows/broker-inventory.yml
+
+permissions:
+  contents: read
+
+jobs:
+  documentation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check whitespace and inventory anchors
+        shell: bash
+        run: |
+          git diff --check HEAD^ HEAD
+          inventory=docs/alpaca-us-broker-sandbox.md
+          test -s "$inventory"
+          awk '
+            /^#+ / {
+              heading = tolower(substr($0, index($0, " ") + 1))
+              gsub(/[^a-z0-9 -]/, "", heading)
+              gsub(/ /, "-", heading)
+              anchors[heading] = 1
+            }
+            {
+              line = $0
+              while (match(line, /\]\(#[a-z0-9-]+\)/)) {
+                link = substr(line, RSTART + 3, RLENGTH - 4)
+                links[link] = 1
+                line = substr(line, RSTART + RLENGTH)
+              }
+            }
+            END {
+              for (link in links) {
+                if (!(link in anchors)) {
+                  print "Missing inventory anchor #" link > "/dev/stderr"
+                  invalid = 1
+                }
+              }
+              exit invalid
+            }
+          ' "$inventory"
