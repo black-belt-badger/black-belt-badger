@@ -44,6 +44,20 @@ The order fixture requests all statuses in descending order. An exclusive cut at
 
 See the pinned [Trading order model](https://github.com/black-belt-badger/alpaca-trading-api/blob/51fd34051614611c58e32f5ca06d9c21ae640259/src/Alpaca/Trading/Orders.hs), [Trading lifecycle model](https://github.com/black-belt-badger/alpaca-trading-api/blob/51fd34051614611c58e32f5ca06d9c21ae640259/src/Alpaca/Trading/OrderLifecycle.hs), [Broker orders](https://docs.alpaca.markets/us/reference/getallordersforaccount), [Broker activities](https://docs.alpaca.markets/us/reference/getaccountactivities) and [Trading activities](https://docs.alpaca.markets/us/reference/getaccountactivities-2).
 
+## Reporting and generated documents
+
+The installed `broker-reporting-rehearsal` reads only scripted responses for a fictional account. It inventories three read operations.
+
+| Inventory | Broker GET | What the example keeps in memory |
+| --- | --- | --- |
+| Activities | `/v1/accounts/activities` with `account_id`, creation `date` and `page_size=10` | Trade and other activity categories. The rehearsal requires a matching owner and rejects a full page as potentially incomplete. |
+| Statements and confirmations | `/v1/accounts/{account_id}/documents` with inclusive `start` and `end` dates | The selected account, document UUID, type and date. Free-form names and subtypes are discarded. |
+| PDF download | `/v1/accounts/{account_id}/documents/{document_id}/download` | A byte count. One scripted 301 goes to the fictional HTTPS storage host with a fresh, credential-free GET. |
+
+The fixtures cover empty lists, a month boundary, a single-day window, reversed dates, and rows immediately outside either bound. Metadata is capped at 4,096 bytes and fictional PDF content at 1,024 bytes. These are rehearsal budgets. The consumer stops pulling on overflow or a failed read. A missing document, unusable redirect, storage denial, empty body and interrupted download have fixed diagnostics. CI compares the installed program’s combined output byte for byte with the allowed messages. It retains neither metadata records nor download bodies.
+
+Sandbox entitlements and real PDF retrieval are deferred. The example uses a synthetic byte stream and exercises download handling. It does not validate PDF syntax. See the [activity inventory](https://docs.alpaca.markets/us/reference/getaccountactivities), [document list](https://docs.alpaca.markets/us/reference/getdocsforaccount), and [download contract](https://docs.alpaca.markets/us/reference/downloaddocfromaccount).
+
 ## Full offline verification
 
-From this package directory run `bash ../alpaca-broker-authx/scripts/offline.sh bash scripts/verify-installed.sh`. CI uses the same command to install from the Cabal source archive and exercise all seven account cases and both the onboarding and order-history rehearsals. US Broker sandbox access is pending. A live read requires separate maintainer authorization.
+From this package directory run `bash ../alpaca-broker-authx/scripts/offline.sh bash scripts/verify-installed.sh`. CI uses the same command to install from the Cabal source archive and exercise all seven account cases and the onboarding, order-history and reporting rehearsals. US Broker sandbox access is pending. A live read requires separate maintainer authorization.
