@@ -2,6 +2,7 @@ module GitHub (readGitHub) where
 
 import Collector (collect)
 import Data.ByteString (ByteString)
+import qualified Data.ByteString as BS
 import qualified Data.Text as Text
 import Data.Text.Encoding (decodeUtf8With)
 import Data.Text.Encoding.Error (lenientDecode)
@@ -20,8 +21,17 @@ readGitHub seconds org request = do
   outcome <- collect seconds args
   pure $ case outcome of
     Nothing -> Left ("GitHub read timed out after " ++ show seconds ++ "s")
-    Just (ExitSuccess, out, _) -> Right out
-    Just (ExitFailure n, _, err) -> Left ("GitHub read failed (" ++ show n ++ "): " ++ Text.unpack (decodeUtf8With lenientDecode err))
+    Just (ExitSuccess, out, _)
+      | BS.isValidUtf8 out -> Right out
+      | otherwise -> Left ("GitHub read failed: invalid UTF-8 in " ++ kind ++ " response")
+    Just (ExitFailure n, _, err) ->
+      let detail | BS.null err = kind ++ " query returned no stderr"
+                 | otherwise = Text.unpack (decodeUtf8With lenientDecode err)
+      in Left ("GitHub read failed (" ++ show n ++ "): " ++ detail)
+  where
+    kind = case request of
+      Issues _ -> "repository issues"
+      Cards _ _ -> "project cards"
 
 issues :: String
 issues = unlines
