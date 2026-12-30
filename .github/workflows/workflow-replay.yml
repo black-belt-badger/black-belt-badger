@@ -67,3 +67,7 @@ jobs:
           test "$rc" = 1
           head -n 1 "$sample/report.txt" | diff -u - "$pages/out"
           grep -Fx 'ValueError: Incomplete or changing inventory. Re-read before drawing conclusions.' "$pages/err"
+      - name: Check producer exit status on failed output
+        run: |
+          bin="$(stack --system-ghc --no-install-ghc --lock-file error-on-write path --local-install-root)/bin"
+          bash board-audit/test/output-failures.sh "$bin"

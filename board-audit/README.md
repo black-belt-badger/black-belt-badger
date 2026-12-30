@@ -69,3 +69,6 @@ The audit cannot prove that a project response came from the intended board.
 The [tests](test/Spec.hs) cover an unchanged report, an active card,
 an archived card, concurrent drift, missing and repeated pages or items,
 GraphQL errors and an empty response. CI runs only on synthetic data.
+
+The CLI flushes stdout before reporting success. A write or flush failure,
+including a closed pipe, produces a diagnostic on stderr and exit status 1.
