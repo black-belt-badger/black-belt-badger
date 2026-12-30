@@ -36,6 +36,14 @@ tar -xf "$scratch/alpaca-broker-authx-0.1.0.0.tar.gz" -C "$scratch"
 )
 ```
 
+## Token management review (#63)
+
+A configured `Client` owns the cache and the in-flight refresh. Its scope is the immutable environment, correspondent, credentials and client instance. Reuse that client across authorized reads for accounts under the same correspondent. The account ID belongs to the Broker operation. Rotating credentials or changing environment or correspondent requires a fresh client. Separate instances with identical configuration also have separate caches.
+
+The concurrent contract seeds at fake time 0, releases eight overlapping callers at exact expiry 10 and repeats at expiry 20. Each wave checks that seven callers joined the owner before allowing the exchange to complete. The expected total is three exchanges including the seed. The isolation and redaction cases check other hosts, clients, and correspondents and render typed failures with synthetic credential markers excluded.
+
+Connect represents end-user delegated consent. Its grants, tokens, lifecycle and storage require a separate client and scope. The partner-service cache in this package serves only the paired US Broker origin. These results come from injected clocks and transports. Sandbox token issuance and partner entitlements remain deferred.
+
 ## Maintainer handoff
 
 Cabal produces the source archive for local replay. Stack's release-oriented source check requires license metadata. The maintainer owns repository placement, publication metadata and release decisions, the network adapter, the separately scoped JWT assertion option, and any Broker Accounts or other API operations. Trading and Connect are outside this client.
