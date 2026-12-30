@@ -1,0 +1,51 @@
+{
+  "closed_at": "2026-12-23T18:51:55Z",
+  "plan": {
+    "repository": "black-belt-badger/sec-edgar-api",
+    "issue": 29,
+    "pr": 30,
+    "branch": "issue-29-hackage-readme",
+    "target": "main",
+    "base": "175c0dcaff648eaeb360ad418c8468b15ef1ae82",
+    "head": "e632153d5663d73a34add3b8bfbecc7d21a86385",
+    "method": "squash",
+    "tree": "cb0d57039fdfe045e0d07d4961c65d7f58be472a",
+    "checks": [
+      {
+        "name": "CI",
+        "event": "push",
+        "level": "observed"
+      }
+    ]
+  },
+  "observed": {
+    "repository": "black-belt-badger/sec-edgar-api",
+    "issue": 29,
+    "pr": 30,
+    "branch": "issue-29-hackage-readme",
+    "target": "main",
+    "base": "175c0dcaff648eaeb360ad418c8468b15ef1ae82",
+    "head": "e632153d5663d73a34add3b8bfbecc7d21a86385",
+    "issue_state": "closed",
+    "merged_at": "2026-12-23T18:51:53Z",
+    "result": "b8e7c3704bf032c987fca420ad6a7c176b58295d",
+    "tip": "b8e7c3704bf032c987fca420ad6a7c176b58295d",
+    "tree": "cb0d57039fdfe045e0d07d4961c65d7f58be472a",
+    "ancestry": "equal",
+    "intervening": "none",
+    "checks": [
+      {
+        "name": "CI",
+        "event": "push",
+        "run": 51411688190,
+        "attempt": 1,
+        "sha": "b8e7c3704bf032c987fca420ad6a7c176b58295d",
+        "status": "success",
+        "started": "2026-12-23T18:51:56Z",
+        "updated": "2026-12-23T18:56:48Z"
+      }
+    ],
+    "observed_at": "2026-12-23T18:56:48Z",
+    "parent": "175c0dcaff648eaeb360ad418c8468b15ef1ae82"
+  }
+}

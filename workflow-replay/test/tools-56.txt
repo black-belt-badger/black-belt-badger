@@ -1,0 +1,10 @@
+haskell-verification-tools PR #60 (merge) at 73a6b8641367b4a6c86476ea244724997200a955
+  closed-before-start -> integrated, push CI pending
+  premature-done -> integrated, push CI pending
+  reverted-to-in-progress -> integrated, push CI pending
+  missing-push -> integrated, push CI pending
+  green-on-pr-head -> integrated, push CI pending
+  failed-push -> integrated, push CI pending
+  receipt-from-future -> integrated, push CI pending
+  green-on-landed -> verified main
+  later-main-tip -> reconcile integration

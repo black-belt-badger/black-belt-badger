@@ -6,6 +6,8 @@ Black Belt Badger is the public home for **Requirements Management** across our 
 
 Use the [maintainer, delegation and review policy](docs/maintainer-policy.md) to decide what you can do within an assignment, who owns a change in direction, and what evidence to bring to a release decision.
 
+[Replay a merge and a squash](workflow-replay/README.md) with `stack run workflow-replay`. The offline examples show why a closed issue can still be waiting for CI on the landed commit.
+
 ## Start with a question that can change the answer
 
 For each requirement, ask the owner for a goal, an example and a boundary case. Have an independent reader predict the boundary result before seeing the implementation. If two readings predict different outcomes, record the owner’s decision, the stable requirement ID, its scope and the revision it supersedes. An agent can propose wording, write a model and investigate a disagreement. A change to what was promised needs an explicit decision.

@@ -1,0 +1,32 @@
+cabal-version: 3.0
+name: workflow-replay
+version: 0.1.0.0
+build-type: Simple
+synopsis: Replay recorded issue-to-main integrations offline
+data-files: fixtures/*.json
+extra-source-files: test/*.txt
+
+common settings
+  default-language: Haskell2010
+  ghc-options: -Wall -Wcompat
+  build-depends: base >=4.20 && <5, aeson >=2.2 && <2.3, time
+
+library
+  import: settings
+  hs-source-dirs: src
+  exposed-modules: Replay, Examples
+  other-modules: Paths_workflow_replay
+  autogen-modules: Paths_workflow_replay
+
+executable workflow-replay
+  import: settings
+  hs-source-dirs: app
+  main-is: Main.hs
+  build-depends: workflow-replay
+
+test-suite replay-tests
+  import: settings
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: Spec.hs
+  build-depends: workflow-replay, hspec
