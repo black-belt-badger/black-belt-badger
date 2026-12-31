@@ -3,11 +3,12 @@ module Main (main) where
 import Control.Monad (unless)
 import qualified Data.ByteString as BS
 import qualified Data.ByteString.Char8 as B8
+import Data.List (sort)
 import System.Exit (die)
 
 -- Pipe-delimited literals are for display. Validation uses the SOH bytes.
 logon, testRequest, heartbeat, fill :: BS.ByteString
-logon = "8=FIX.4.2|9=81|35=A|34=1|49=FIXTURE-CLIENT|56=FIXTURE-PEER|52=20260102-12:00:00.000|98=0|108=30|10=112|"
+logon = "8=FIX.4.2|9=81|35=A|34=1|49=FIXTURE-CLIENT|52=20260102-12:00:00.000|56=FIXTURE-PEER|98=0|108=30|10=112|"
 testRequest = "8=FIX.4.2|9=87|35=1|34=2|49=FIXTURE-CLIENT|56=FIXTURE-PEER|52=20260102-12:00:30.000|112=fixture-probe|10=111|"
 heartbeat = "8=FIX.4.2|9=87|35=0|34=2|49=FIXTURE-PEER|56=FIXTURE-CLIENT|52=20260102-12:00:30.000|112=fixture-probe|10=110|"
 fill = "8=FIX.4.2|9=214|35=8|34=3|49=FIXTURE-PEER|56=FIXTURE-CLIENT|52=20260102-12:00:31.000|1=fixture-account|6=12.50|11=fixture-order|14=2|17=fixture-exec|20=0|31=12.50|32=2|37=fixture-broker-order|38=5|39=1|54=1|55=FIXTURE|150=1|151=3|10=020|"
@@ -31,7 +32,8 @@ inspect display = do
   unless (lengthTag == "9" && readNat sizeText == Just counted
           && checksumTag == "10" && BS.length checksumText == 3 && readNat checksumText == Just checksum) Nothing
   fields <- traverse splitField body
-  unless (map fst (take 5 fields) == ["35","34","49","56","52"]) Nothing
+  (("35", _) : headerAndBody) <- pure fields
+  unless (sort (map fst (take 4 headerAndBody)) == ["34","49","52","56"]) Nothing
   pure fields
   where
     splitField entry = case B8.break (== '=') entry of
@@ -62,7 +64,7 @@ main = do
   check "Corrupted checksum" Nothing (inspect (BS.take (BS.length logon - 4) logon <> "999|"))
   check "Missing SOH" Nothing (inspect (BS.init heartbeat))
   check "Incorrect body length with valid checksum" Nothing
-    (inspect "8=FIX.4.2|9=1|35=A|34=1|49=FIXTURE-CLIENT|56=FIXTURE-PEER|52=20260102-12:00:00.000|98=0|108=30|10=056|")
+    (inspect "8=FIX.4.2|9=1|35=A|34=1|49=FIXTURE-CLIENT|52=20260102-12:00:00.000|56=FIXTURE-PEER|98=0|108=30|10=056|")
   putStrLn "Verified FIX 4.2 profile fixtures: logon, test-request echo, execution report and framing guards"
   where
     require label = maybe (die label) pure . inspect
