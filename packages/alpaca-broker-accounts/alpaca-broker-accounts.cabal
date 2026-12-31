@@ -60,3 +60,10 @@ executable broker-availability-rehearsal
   other-modules: Availability
   hs-source-dirs: availability
   build-depends: containers, text ==2.1.*
+
+executable broker-crypto-wallet-rehearsal
+  import: defaults
+  main-is: Main.hs
+  other-modules: WalletHistory, Alpaca.Broker.Request
+  hs-source-dirs: crypto-wallet, src
+  build-depends: aeson >=2.2 && <2.3, bytestring ==0.12.*, text ==2.1.*, time >=1.12 && <1.15
