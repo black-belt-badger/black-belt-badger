@@ -15,7 +15,7 @@ common defaults
 library
   import: defaults
   exposed-modules: Alpaca.Broker.Accounts, Alpaca.Broker.History
-  other-modules: Alpaca.Broker.Request
+  other-modules: Alpaca.Broker.Request, Alpaca.Broker.Region
   hs-source-dirs: src
   build-depends: aeson >=2.2 && <2.3, bytestring ==0.12.*, containers, text ==2.1.*, time
 
@@ -112,6 +112,13 @@ executable broker-uk-account-rehearsal
 executable broker-gift-city-rehearsal
   import: defaults
   main-is: Main.hs
-  other-modules: GiftCity, Alpaca.Broker.Request
+  other-modules: GiftCity, Alpaca.Broker.Request, Alpaca.Broker.Region
   hs-source-dirs: gift-city, src
   build-depends: aeson >=2.2 && <2.3, bytestring ==0.12.*, containers, text ==2.1.*
+
+executable broker-regional-origin-matrix
+  import: defaults
+  main-is: Main.hs
+  other-modules: Alpaca.Broker.Region
+  hs-source-dirs: regional, src
+  build-depends: bytestring ==0.12.*

@@ -1,11 +1,11 @@
 module GiftCity
   ( Transport, Surface(..), Fault(..), AssetState(..), BuyList(..), View, readView, assess ) where
 
+import qualified Alpaca.Broker.Region as Region
 import Alpaca.Broker.Request (httpsGet)
 import Control.Monad (unless)
 import Data.Aeson (FromJSON(parseJSON), eitherDecodeStrict', withObject, (.:))
 import Data.ByteString (ByteString)
-import qualified Data.ByteString as BS
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import Data.Text (Text)
@@ -32,26 +32,25 @@ instance FromJSON Blocks where
 -- Separate trusted transports may attach their own role-specific credentials.
 -- This fixture builds only the two read requests and handles no secrets.
 readView :: Transport -> Transport -> Maybe ByteString -> Maybe ByteString -> IO (Either Fault View)
-readView broker extension brokerOrigin extOrigin = case (brokerOrigin, extOrigin) of
-  (Just b, Just e)
-    | BS.null b || BS.null e -> pure (Left MissingOrigin)
-    | b == "https://" <> brokerHost && e == "https://" <> extHost -> do
-        assets <- readJSON BrokerAssets broker (httpsGet brokerHost "/v1/assets")
-        case assets >>= catalog of
-          Left err -> pure (Left err)
-          Right indexed -> do
-            blocked <- readJSON BlockedSymbols extension (httpsGet extHost "/v1/blocked-symbols")
-            pure $ do
-              Blocks symbols <- blocked
-              let unique = Set.fromList symbols
-              unless (Set.toAscList unique == symbols && all validSymbol symbols)
-                (Left (InvalidResponse BlockedSymbols))
-              pure (View indexed unique)
-    | otherwise -> pure (Left InvalidOrigin)
-  _ -> pure (Left MissingOrigin)
+readView broker extension brokerOrigin extOrigin =
+  case (Region.selectOrigin Region.GiftCity Region.Broker brokerOrigin,
+        Region.selectOrigin Region.GiftCity Region.Extension extOrigin) of
+    (Left Region.MissingOrigin, _) -> pure (Left MissingOrigin)
+    (_, Left Region.MissingOrigin) -> pure (Left MissingOrigin)
+    (Right brokerHost, Right extHost) -> do
+      assets <- readJSON BrokerAssets broker (httpsGet brokerHost "/v1/assets")
+      case assets >>= catalog of
+        Left err -> pure (Left err)
+        Right indexed -> do
+          blocked <- readJSON BlockedSymbols extension (httpsGet extHost "/v1/blocked-symbols")
+          pure $ do
+            Blocks symbols <- blocked
+            let unique = Set.fromList symbols
+            unless (Set.toAscList unique == symbols && all validSymbol symbols)
+              (Left (InvalidResponse BlockedSymbols))
+            pure (View indexed unique)
+    _ -> pure (Left InvalidOrigin)
   where
-    brokerHost = "broker-api.giftcity.sandbox.in.alpaca.markets"
-    extHost = "ext-api.giftcity.sandbox.in.alpaca.markets"
     catalog rows = do
       let indexed = Map.fromList [(key,state) | Asset key state <- rows]
       unless (Map.size indexed == length rows && all validSymbol (Map.keys indexed))
