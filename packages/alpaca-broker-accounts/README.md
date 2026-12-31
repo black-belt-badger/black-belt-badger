@@ -104,6 +104,8 @@ The fixture takes fictional position values and cash in cents at a single observ
 
 Run reports verify run, account and portfolio identity. They distinguish queued, in progress, adjusted and successful completion, cancellation, error and timeout. Unfamiliar states retain their original text. The partial-completion fixture checks executed and skipped counts and separately calculates remaining drift from a later synthetic holdings snapshot. Run status and reported counts alone do not establish that the account reached its targets. [Run detail](https://docs.alpaca.markets/us/reference/get-v1-rebalancing-runs-run_id) · [Run lifecycle](https://docs.alpaca.markets/us/docs/runs)
 
+The fictional account is assumed fully disclosed, USD-denominated, funded with positive equity, tradable, unrestricted from liquidation-only status, and free of crypto positions. The fixture checks equity and uses the other eligibility requirements as scenario assumptions. Live eligibility must be verified separately. [Account requirements](https://docs.alpaca.markets/us/docs/runs)
+
 Project sandbox availability is unverified. Alpaca documents correspondent enablement and support for fully disclosed accounts with fractionable, tradable US equities and cash. Discretionary subscriptions have a separate permission requirement. The fixture uses no credentials, live holdings, subscriptions or execution routes. [Product compatibility](https://docs.alpaca.markets/us/docs/portfolio-rebalancing) · [Subscription permissions](https://docs.alpaca.markets/us/reference/post-v1-rebalancing-subscriptions)
 
 ## Full offline verification

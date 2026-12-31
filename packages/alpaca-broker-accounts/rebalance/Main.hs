@@ -45,13 +45,12 @@ portfolioReport :: [Value] -> IO (Either Fault Portfolio)
 portfolioReport rows = script "/v1/rebalancing/portfolios/00000000-0000-0000-0000-00000000002c" 200
   (object ["id" .= portfolio, "status" .= ("active" :: Text), "weights" .= rows]) (flip readPortfolio portfolio)
 
-runReport :: UUID.UUID -> Text -> Bool -> Value
+runReport :: UUID.UUID -> Text -> Maybe [Value] -> Value
 runReport owner state detail = object $
   ["id" .= runId, "account_id" .= owner, "portfolio_id" .= portfolio, "status" .= state]
-  ++ if detail then ["orders" .= [object ["status" .= ("partially_filled" :: Text)]],
+  ++ maybe [] (\orders -> ["orders" .= orders,
                       "failed_orders" .= ([] :: [Value]),
-                      "skipped_orders" .= [object ["symbol" .= ("FIX-B" :: Text), "reason" .= ("fixture" :: Text)]]]
-     else []
+                      "skipped_orders" .= [object ["symbol" .= ("FIX-B" :: Text), "reason" .= ("fixture" :: Text)]]]) detail
 
 main :: IO ()
 main = do
@@ -84,14 +83,18 @@ main = do
   check "Display rounding including signed ties" [3333, 0, 2, -2]
     (map displayBps [1%3,1%20000,3%20000,-3%20000])
 
-  run 200 (runReport account "QUEUED" False) >>= check "Queued" (Right (Run Queued Nothing Nothing Nothing))
-  run 200 (runReport account "IN_PROGRESS" False) >>= check "In progress" (Right (Run InProgress Nothing Nothing Nothing))
-  run 200 (runReport account "COMPLETED_ADJUSTED" True) >>=
-    check "Adjusted completion retains details" (Right (Run CompletedAdjusted (Just 1) (Just 0) (Just 1)))
-  run 200 (runReport account "COMPLETED_SUCCESS" False) >>=
+  run 200 (runReport account "QUEUED" Nothing) >>= check "Queued" (Right (Run Queued Nothing Nothing Nothing))
+  run 200 (runReport account "IN_PROGRESS" Nothing) >>= check "In progress" (Right (Run InProgress Nothing Nothing Nothing))
+  let orders = [object ["id" .= uuid n, "symbol" .= ("FIX-A" :: Text), "status" .= ("partially_filled" :: Text)]
+               | n <- [1000..1255]]
+      detailed = runReport account "COMPLETED_ADJUSTED" (Just orders)
+  check "Detailed report exceeds former size cap" True (LBS.length (encode detailed) > 16384)
+  run 200 detailed >>=
+    check "Adjusted completion retains details" (Right (Run CompletedAdjusted (Just 256) (Just 0) (Just 1)))
+  run 200 (runReport account "COMPLETED_SUCCESS" Nothing) >>=
     check "Success is distinct" (Right (Run CompletedSuccess Nothing Nothing Nothing))
-  run 200 (runReport account "FUTURE" False) >>=
+  run 200 (runReport account "FUTURE" Nothing) >>=
     check "Preserve unknown status" (Right (Run (UnknownRunState "FUTURE") Nothing Nothing Nothing))
-  run 200 (runReport portfolio "COMPLETED_ADJUSTED" True) >>= check "Foreign account report" (Left WrongIdentity)
+  run 200 (runReport portfolio "COMPLETED_ADJUSTED" (Just orders)) >>= check "Foreign account report" (Left WrongIdentity)
   run 403 (object []) >>= check "Denied report stops after one GET" (Left (ReadStatus 403))
   putStrLn "Verified rebalancing reports: exact target totals, display rounding and adjusted completion"

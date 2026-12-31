@@ -7,7 +7,6 @@ import Control.Monad (unless)
 import Data.Aeson (Object, Value, eitherDecodeStrict', withObject, (.:), (.:?))
 import Data.Aeson.Types (parseEither, Parser)
 import Data.ByteString (ByteString)
-import qualified Data.ByteString as BS
 import qualified Data.Map.Strict as Map
 import Data.Ratio ((%))
 import qualified Data.Set as Set
@@ -17,7 +16,7 @@ import qualified Data.UUID.Types as UUID
 import Network.HTTP.Client (Request)
 
 type Transport = Request -> IO (Int, ByteString)
-data Fault = ReadStatus Int | Oversized | InvalidReport | WrongIdentity
+data Fault = ReadStatus Int | InvalidReport | WrongIdentity
            | InvalidAllocation | InvalidHoldings deriving (Eq, Show)
 data Allocation = Asset Text | Cash deriving (Eq, Ord, Show)
 data Portfolio = Portfolio Text [(Allocation, Rational)] deriving (Eq, Show)
@@ -91,7 +90,6 @@ report :: Transport -> ByteString -> UUID.UUID -> (Value -> Parser (Either Fault
 report send prefix key parseRow = do
   (code, body) <- send (sandboxGet (prefix <> UUID.toASCIIBytes key))
   pure $ if code /= 200 then Left (ReadStatus code)
-    else if BS.length body > 16384 then Left Oversized
     else case eitherDecodeStrict' body >>= parseEither parseRow of
       Right value -> value
       Left _ -> Left InvalidReport
