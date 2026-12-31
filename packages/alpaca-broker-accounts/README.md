@@ -143,9 +143,13 @@ The fixture asserts one scripted `GET /v1/accounts/{account_id}/tokenization/req
 
 Project sandbox access, partner enablement and linked account grants remain unverified. The fixture sends no live requests and performs no account linking, issuance, redemption, custody or asset movement.
 
+## EU sandbox account lookup
+
+The installed `broker-eu-account-rehearsal` requires explicit EU sandbox AuthX and Broker origins. It uses one scripted EU account GET and checks identity and status. Missing, mixed-region and mixed-environment origins stop before dispatch. A denial or redirect stops without fallback. See the [EU capability comparison](../../docs/alpaca-eu-broker-capabilities.md) for documented hosts, account requirements, instruments, funding, feeds and deferred access.
+
 ## Full offline verification
 
-From this package directory run `bash ../alpaca-broker-authx/scripts/offline.sh bash scripts/verify-installed.sh`. This command installs the Accounts source archive and runs its seven account cases and the onboarding, order-history, reporting, funding history, funding availability, crypto wallet, rebalancing, IPO, lending and tokenization rehearsals. Broker Accounts CI runs the same installed fixtures while rebuilding the [composed AuthX consumer](../alpaca-broker-boundary/README.md) from three archives. US Broker sandbox access is pending. A live read requires separate maintainer authorization.
+From this package directory run `bash ../alpaca-broker-authx/scripts/offline.sh bash scripts/verify-installed.sh`. This command installs the Accounts source archive and runs its seven account cases and the onboarding, order-history, reporting, funding history, funding availability, crypto wallet, rebalancing, IPO, lending, tokenization and EU account rehearsals. Broker Accounts CI runs the same installed fixtures while rebuilding the [composed AuthX consumer](../alpaca-broker-boundary/README.md) from three archives. US Broker sandbox access is pending. A live read requires separate maintainer authorization.
 
 ## Specialist Broker integration review
 
