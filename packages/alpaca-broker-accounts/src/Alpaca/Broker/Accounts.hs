@@ -4,10 +4,12 @@ module Alpaca.Broker.Accounts
   , ListError (..)
   , LookupError (..)
   , lookupAccount
+  , EuLookupError (..)
+  , lookupEuSandboxAccount
   , listAccounts
   ) where
 
-import Alpaca.Broker.Request (sandboxGet)
+import Alpaca.Broker.Request (httpsGet, sandboxGet)
 import Data.Aeson (FromJSON (parseJSON), eitherDecodeStrict', withObject, withText, (.:), (.:?))
 import Data.ByteString (ByteString)
 import qualified Data.ByteString.Char8 as BS
@@ -81,9 +83,29 @@ data LookupError = LookupDenied | LookupStatus Int | InvalidLookupResponse
 
 -- | Fetch a single account and check the returned identity.
 lookupAccount :: (Request -> IO (Int, ByteString)) -> UUID.UUID -> IO (Either LookupError Account)
-lookupAccount send key = do
-  (status, body) <- send accountsRequest
-    { path = path accountsRequest <> "/" <> UUID.toASCIIBytes key }
+lookupAccount = lookupAt accountsRequest
+
+data EuLookupError = MissingEuOrigin | InvalidEuOrigin | EuLookupFailed LookupError
+  deriving (Eq, Show)
+
+-- | Offline EU sandbox boundary. Both complete origins must be explicit.
+-- The caller owns transport. This function does not acquire or attach a token.
+lookupEuSandboxAccount :: (Request -> IO (Int, ByteString)) -> Maybe ByteString -> Maybe ByteString
+                       -> UUID.UUID -> IO (Either EuLookupError Account)
+lookupEuSandboxAccount send auth broker key = case (auth, broker) of
+  (Just authOrigin, Just brokerOrigin)
+    | BS.null authOrigin || BS.null brokerOrigin -> pure (Left MissingEuOrigin)
+    | authOrigin == "https://authx.sandbox.eu.alpaca.markets"
+    , brokerOrigin == "https://" <> euBrokerHost ->
+        either (Left . EuLookupFailed) Right <$> lookupAt (httpsGet euBrokerHost "/v1/accounts") send key
+    | otherwise -> pure (Left InvalidEuOrigin)
+  _ -> pure (Left MissingEuOrigin)
+  where euBrokerHost = "broker-api.sandbox.eu.alpaca.markets"
+
+lookupAt :: Request -> (Request -> IO (Int, ByteString)) -> UUID.UUID -> IO (Either LookupError Account)
+lookupAt target send key = do
+  (status, body) <- send target
+    { path = path target <> "/" <> UUID.toASCIIBytes key }
   pure $ case status of
     200 -> case eitherDecodeStrict' body of
       Right account | UUID.fromText (accountId account) == Just key -> Right account

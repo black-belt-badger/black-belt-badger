@@ -96,3 +96,9 @@ executable broker-tokenization-rehearsal
   other-modules: Tokenization, Alpaca.Broker.Request
   hs-source-dirs: tokenization, src
   build-depends: aeson >=2.2 && <2.3, bytestring ==0.12.*, text ==2.1.*
+
+executable broker-eu-account-rehearsal
+  import: defaults
+  main-is: Main.hs
+  hs-source-dirs: europe
+  build-depends: alpaca-broker-accounts, aeson >=2.2 && <2.3, bytestring ==0.12.*, text ==2.1.*
