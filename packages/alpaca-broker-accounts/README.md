@@ -178,3 +178,7 @@ Each case below scripts a forbidden read for the named role or scope and asserts
 | Instant Tokenization Network (#47) | Issuer and authorized participant each receive a 403 on their own account-scoped status read. | Ship the offline asset mapping and status trace. Defer live status until partner onboarding, account links and scoped access are verified. |
 
 All decisions refer to the installed examples in this repository. No SDK release or live partner access is implied. The documented routes for the new funding denial fixtures are the [wallet lookup](https://docs.alpaca.markets/us/reference/getfundingwallet) and [Instant Funding report](https://docs.alpaca.markets/us/reference/get-v1-instant-funding-reports).
+
+## Regional origin selection review
+
+The installed archive suite runs the EU, UK and GIFT City rehearsals and the region-by-host negative matrix. The [regional routing review](../../docs/alpaca-regional-selection.md) records independent sandbox deferrals and explains which eligibility and product decisions remain regional.

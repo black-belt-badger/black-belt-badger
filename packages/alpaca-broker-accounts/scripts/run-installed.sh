@@ -27,3 +27,4 @@ echo 'Verified fictional activities, document dates, bounded downloads and redac
 "$bin/broker-eu-account-rehearsal"
 "$bin/broker-uk-account-rehearsal"
 "$bin/broker-gift-city-rehearsal"
+"$bin/broker-regional-origin-matrix"
