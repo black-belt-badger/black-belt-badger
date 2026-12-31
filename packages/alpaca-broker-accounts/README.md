@@ -155,6 +155,10 @@ The installed `broker-uk-account-rehearsal` requires the documented UK sandbox A
 
 The installed `broker-gift-city-rehearsal` reads a fictional Broker catalog and blocked-symbol list from separate scripted GIFT City sandbox surfaces. It checks blocked, allowed-by-list and unknown symbols, with ordinary asset status reported independently. See the [GIFT City inventory](../../docs/alpaca-gift-city-broker-capabilities.md) for regional hosts and deferred access.
 
+## FIX 4.2 profile fixtures
+
+The installed `broker-fix-profile-rehearsal` checks a small set of synthetic FIX frames. The [FIX profile inventory](../../docs/alpaca-fix42-profile.md) records the message matrix, provisioning boundary, Haskell candidates and offline peer plan. There is no live session in the installed suite.
+
 ## Full offline verification
 
 From this package directory run `bash ../alpaca-broker-authx/scripts/offline.sh bash scripts/verify-installed.sh`. This command installs the Accounts source archive and runs its seven account cases and the onboarding, order-history, reporting, funding history, funding availability, crypto wallet, rebalancing, IPO, lending, tokenization, EU account, UK account and GIFT City rehearsals. Broker Accounts CI runs the same installed fixtures while rebuilding the [composed AuthX consumer](../alpaca-broker-boundary/README.md) from three archives. US Broker sandbox access is pending. A live read requires separate maintainer authorization.

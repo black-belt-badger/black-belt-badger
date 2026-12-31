@@ -122,3 +122,9 @@ executable broker-regional-origin-matrix
   other-modules: Alpaca.Broker.Region
   hs-source-dirs: regional, src
   build-depends: bytestring ==0.12.*
+
+executable broker-fix-profile-rehearsal
+  import: defaults
+  main-is: Main.hs
+  hs-source-dirs: fix-profile
+  build-depends: bytestring ==0.12.*
