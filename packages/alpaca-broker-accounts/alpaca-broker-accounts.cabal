@@ -108,3 +108,10 @@ executable broker-uk-account-rehearsal
   main-is: Main.hs
   hs-source-dirs: uk
   build-depends: alpaca-broker-accounts, aeson >=2.2 && <2.3, bytestring ==0.12.*, text ==2.1.*
+
+executable broker-gift-city-rehearsal
+  import: defaults
+  main-is: Main.hs
+  other-modules: GiftCity, Alpaca.Broker.Request
+  hs-source-dirs: gift-city, src
+  build-depends: aeson >=2.2 && <2.3, bytestring ==0.12.*, containers, text ==2.1.*
