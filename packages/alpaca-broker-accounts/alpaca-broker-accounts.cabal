@@ -89,3 +89,10 @@ executable broker-lending-rehearsal
   other-modules: Lending, Alpaca.Broker.Request
   hs-source-dirs: lending, src
   build-depends: aeson >=2.2 && <2.3, bytestring ==0.12.*, containers, text ==2.1.*, time >=1.12 && <1.15
+
+executable broker-tokenization-rehearsal
+  import: defaults
+  main-is: Main.hs
+  other-modules: Tokenization, Alpaca.Broker.Request
+  hs-source-dirs: tokenization, src
+  build-depends: aeson >=2.2 && <2.3, bytestring ==0.12.*, text ==2.1.*
