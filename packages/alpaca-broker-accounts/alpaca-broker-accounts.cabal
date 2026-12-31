@@ -45,3 +45,11 @@ executable broker-reporting-rehearsal
   hs-source-dirs: reporting, src
   build-depends: aeson >=2.2 && <2.3, bytestring ==0.12.*, http-types >=0.12 && <0.13,
                  text ==2.1.*, time >=1.12 && <1.15
+
+executable broker-funding-rehearsal
+  import: defaults
+  main-is: Main.hs
+  other-modules: Funding, Alpaca.Broker.Request
+  hs-source-dirs: funding, src
+  build-depends: aeson >=2.2 && <2.3, bytestring ==0.12.*, containers, http-types >=0.12 && <0.13,
+                 text ==2.1.*

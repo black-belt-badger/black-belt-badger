@@ -17,3 +17,4 @@ if ! "$bin/broker-reporting-rehearsal" 2>&1 | cmp -s - <(printf '%s\n' "$expecte
   exit 1
 fi
 echo 'Verified fictional activities, document dates, bounded downloads and redacted failures'
+"$bin/broker-funding-rehearsal"
