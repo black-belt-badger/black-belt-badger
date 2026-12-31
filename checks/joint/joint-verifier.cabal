@@ -1,0 +1,22 @@
+cabal-version: 3.0
+name: joint-verifier
+version: 0.1.0.0
+build-type: Simple
+
+executable joint-verifier
+  main-is: Joint.hs
+  other-modules: JointOrigin, JointWire, JointProcess
+  default-language: Haskell2010
+  ghc-options: -Wall -Wcompat -Werror -threaded
+  build-depends: base, aeson, archive-inventory, async, bytestring, cabal-origin,
+                 containers, directory, filepath, network, process, temporary, tls, unix, interactive-process
+
+test-suite process-tests
+  type: exitcode-stdio-1.0
+  main-is: ProcessSpec.hs
+  hs-source-dirs: test, .
+  other-modules: JointProcess
+  default-language: Haskell2010
+  ghc-options: -Wall -Wcompat -Werror -threaded
+  build-depends: base, async, bytestring, directory, filepath, interactive-process,
+                 process, temporary, unix
