@@ -1,0 +1,79 @@
+{
+  "index_state": "2026-12-28T02:40:38Z",
+  "grammar_probe": {
+    "ollama_client": "5ae4cdf13c9db6b8bcf633b700b58c2f6c2d4728",
+    "files": {
+      "build-grammar-probe": "41193873b7e625c5368735b9a07d4bd9f350f3944969ee9717c37be3af92bbe8",
+      "grammar/Probe.cpp": "84dae3cddd1d8e94f97716fd526a57496c1bc86fff4685ad655d881e921c6f55"
+    }
+  },
+  "releases": {
+    "ollama-api": {
+      "version": "0.1.3.0",
+      "sha256": "82e4d4c321d8182dc9939a942cbc789d85537b2bc19a8bd97284ede10ac62ac4",
+      "cabal": "5a446f9d94931a4de334c82f3771fa5bbea5b226f4284087f653a8dfbe420f6d"
+    },
+    "ollama-client": {
+      "version": "0.1.0.0",
+      "sha256": "edac0535f44b612b598120916f911c9de9d4bbbf6c1ad810a0856437e94272dd",
+      "cabal": "a5071759e9afd8b53cb4ef202fe252e09974fb8fd7c5844d0a97f0d15fa5395a"
+    },
+    "sec-edgar-api": {
+      "version": "0.1.0.0",
+      "sha256": "7a48265db0a9e1fa432a58925b8cb22d69418c79848a031af5cd3854f4d9904f",
+      "cabal": "c9629846fba6ed805027540cdc5dc6820f04ad7e3c1740da30824c30b0bf351b"
+    },
+    "sec-edgar-client": {
+      "version": "0.1.0.0",
+      "sha256": "5afaf652d9fdf69831f6c9ba45e579044671cf1d38e7723d6c74c7b685ab3976",
+      "cabal": "3de707a123e699a3be1732236c4b572f7a4d0fe025270c76da5068d577bca416"
+    },
+    "ollama-demo": {
+      "version": "0.1.0.0",
+      "sha256": "452a7b1065d52a97fdc52d9766026f4f6ee05dcb71dc7b10cbc61e930cf91def",
+      "cabal": "d009b76ff4c5844fdda368f39004441753daa52e25c363ff77c392d68958462f"
+    },
+    "sec-edgar-demo": {
+      "version": "0.1.0.0",
+      "sha256": "9fbf0e840e8344a2a51c803f60d3425a2bc0071eff37b76f0bd5a921112f8bcb",
+      "cabal": "05d34024bd16a2a31457311b47c88767873043452a4ace78fae10d23bf61aabc"
+    },
+    "aeson": {
+      "version": "2.2.5.1",
+      "sha256": "ea82d650c0bbd8877dbf13a03b9baae3be7ed4a65f4e8cfe5b4eacb4f5beae75",
+      "cabal": "a89fd54b802351ebf57a6be451db25c167c3ccb35583b4a9d2bb54d7d1c43de2"
+    }
+  },
+  "commits": {
+    "ollama-api": "6fc7bf34e9cbd6cfb976dc8347d0263f0c2aa8ab",
+    "sec-edgar-api": "3e41e1dfa0aa2d1270cf6b89cd3825e1e67b170b",
+    "hekate": "1416779d15bd5c4c035f8369939a133eb3573df0"
+  },
+  "archives": {
+    "ollama-api": {
+      "version": "0.1.3.0",
+      "sha256": "de18e30528b27f40c7040d268ad8aaa222453afea787b7f3ab7cdcc630fdcbc5",
+      "cabal": "70da8e27dc5cfc190e843f90765fde42d04244a7a827b6e392d54f5a9fffde98"
+    },
+    "sec-edgar-api": {
+      "version": "0.1.0.0",
+      "sha256": "6f080f44713d563dab5e80a1bbab796f6592f89a2fd456e7dc7f2de0051cea14",
+      "cabal": "e77884b21aa8f005351fa37c901ad38325a0a03da2b9b607cc3735b7c57238f4"
+    },
+    "hekate-shared": {
+      "version": "0.1.0.0",
+      "sha256": "92ed3198c9ced481ab55089c963c6643fa862ab2687e373c0f68439ed021e80a",
+      "cabal": "5db5714c1f0dcc1e3e68fa95b6b1213cf9fff4ffb733fb8535bac4c6f5ca4bd3"
+    },
+    "hekate-client": {
+      "version": "0.1.0.0",
+      "sha256": "17ed79b2cbc30e020168079b413ceb0be614d2cb66399b65d5abcfd07a006723",
+      "cabal": "d81a7d27ef60a561fddc703532bc75f74bc6e6e8b393544579a91f5590160609"
+    },
+    "hekate-server": {
+      "version": "0.1.0.0",
+      "sha256": "82d534e6ffe29ecbf7fa479172413c0b07be95c1ecdb39c85c2f46a91e9e4156",
+      "cabal": "5407175e20a7044044a350e0f40756b4cc3be02bbfe92b0ddf422c9eb7665dfd"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+cabal-version: 1.12
+
+-- This file has been generated from package.yaml by hpack version 0.39.6.
+--
+-- see: https://github.com/sol/hpack
+
+name:           joint-caller
+version:        0.1.0.0
+build-type:     Simple
+
+flag hekate
+  description: Include the prospective Hekate dependencies in this executable
+  manual: True
+  default: False
+
+executable joint-caller
+  main-is: Main.hs
+  other-modules:
+      Paths_joint_caller
+  hs-source-dirs:
+      ./
+  ghc-options: -Wall -Wcompat -Werror -threaded
+  build-depends:
+      base ==4.20.*
+    , http-types ==0.12.*
+    , ollama-api ==0.1.3.0
+    , ollama-client ==0.1.0.0
+    , sec-edgar-api ==0.1.0.0
+    , sec-edgar-client ==0.1.0.0
+    , text ==2.1.*
+  default-language: Haskell2010
+  if flag(hekate)
+    build-depends:
+        aeson
+      , hekate-client ==0.1.0.0
+      , hekate-server ==0.1.0.0
+      , hekate-shared ==0.1.0.0

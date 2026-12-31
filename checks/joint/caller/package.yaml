@@ -1,0 +1,27 @@
+name: joint-caller
+version: 0.1.0.0
+flags:
+  hekate:
+    description: Include the prospective Hekate dependencies in this executable
+    manual: true
+    default: false
+executables:
+  joint-caller:
+    main: Main.hs
+    source-dirs: .
+    ghc-options: -Wall -Wcompat -Werror -threaded
+    dependencies:
+      - base == 4.20.*
+      - text == 2.1.*
+      - http-types == 0.12.*
+      - ollama-api == 0.1.3.0
+      - ollama-client == 0.1.0.0
+      - sec-edgar-api == 0.1.0.0
+      - sec-edgar-client == 0.1.0.0
+    when:
+      condition: flag(hekate)
+      dependencies:
+        - aeson
+        - hekate-shared == 0.1.0.0
+        - hekate-client == 0.1.0.0
+        - hekate-server == 0.1.0.0

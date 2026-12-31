@@ -1,0 +1,57 @@
+name: Joint consumer
+on:
+  pull_request:
+    paths:
+      - .github/workflows/joint.yml
+      - checks/joint/**
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/joint.yml
+      - checks/joint/**
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.REVISION }}
+          persist-credentials: false
+      - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d
+        with:
+          ghc-version: '9.10.3'
+          cabal-version: '3.16.1.0'
+          stack-version: '3.11.1'
+          enable-stack: true
+          cabal-update: false
+      - name: Build the locked Haskell verifier
+        working-directory: checks/joint
+        run: |
+          flags=(--system-ghc --no-install-ghc --lock-file error-on-write)
+          stack "${flags[@]}" build joint-verifier
+          bin="$(stack "${flags[@]}" path --local-install-root)/bin/joint-verifier"
+          echo "JOINT_VERIFIER=$bin" >> "$GITHUB_ENV"
+      - name: Check cancellation and failure reporting offline
+        timeout-minutes: 3
+        run: |
+          (cd checks/joint && stack --system-ghc --no-install-ghc --lock-file error-on-write test joint-verifier)
+          timeout -k 2s 25s perl checks/joint/cancellation.pl "$JOINT_VERIFIER"
+      - name: Fetch signed packages and build the pinned source archives
+        run: |
+          test "$(git rev-parse HEAD)" = "$REVISION"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmark-gfm pandoc
+          "$JOINT_VERIFIER" prepare "$RUNNER_TEMP/joint"
+      - name: Build and test with only loopback available
+        run: |
+          sudo unshare --net sh -ec '
+            ip link set lo up
+            exec runuser -u "$SUDO_USER" -- env PATH="$1" "$2" replay "$3"
+          ' joint "$PATH" "$JOINT_VERIFIER" "$RUNNER_TEMP/joint"
