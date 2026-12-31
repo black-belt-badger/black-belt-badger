@@ -9,7 +9,6 @@ import Data.Aeson.Types (Parser, parseEither)
 import Data.ByteString (ByteString)
 import qualified Data.ByteString as BS
 import Data.Text (Text)
-import qualified Data.Text as T
 import Data.Time (UTCTime)
 import qualified Data.UUID.Types as UUID
 import Network.HTTP.Client (Request)
