@@ -21,3 +21,4 @@ echo 'Verified fictional activities, document dates, bounded downloads and redac
 "$bin/broker-availability-rehearsal"
 "$bin/broker-crypto-wallet-rehearsal"
 "$bin/broker-rebalance-rehearsal"
+"$bin/broker-ipo-rehearsal"
