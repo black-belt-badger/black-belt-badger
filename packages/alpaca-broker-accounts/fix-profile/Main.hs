@@ -19,7 +19,7 @@ type Fields = [(BS.ByteString, BS.ByteString)]
 inspect :: BS.ByteString -> Maybe Fields
 inspect display = do
   let wire = BS.map (\c -> if c == 124 then 1 else c) display
-  begin : size : remaining <- BS.split 1 wire
+  begin : size : remaining <- pure (BS.split 1 wire)
   unless (begin == "8=FIX.4.2") Nothing
   "" : trailer : bodyReversed <- pure (reverse remaining)
   (lengthTag, sizeText) <- splitField size
