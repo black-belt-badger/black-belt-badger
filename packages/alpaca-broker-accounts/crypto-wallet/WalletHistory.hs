@@ -2,13 +2,13 @@ module WalletHistory
   ( Transport, Chain(..), Wallet(..), Transfer(..), Direction(..), Status(..), Fault(..)
   , readWallets, readTransfers ) where
 
+import Alpaca.Broker.Decimal (unsignedDecimal)
 import Alpaca.Broker.Request (sandboxGet)
 import Data.Aeson (Value, eitherDecodeStrict', withObject, (.:), (.:?))
 import Data.Aeson.Types (Parser, parseEither)
 import Data.ByteString (ByteString)
 import qualified Data.ByteString as BS
 import Data.Text (Text)
-import qualified Data.Text as T
 import Data.Time (UTCTime)
 import qualified Data.UUID.Types as UUID
 import Network.HTTP.Client (Request)
@@ -70,14 +70,6 @@ readRows send owner suffix parseRow = do
       Left _ -> Left InvalidResponse
 
 units :: Text -> Either Fault Integer
-units input = case T.splitOn "." input of
-  [whole] -> scaled whole ""
-  [whole, fraction] | not (T.null fraction) && T.length fraction <= 6 -> scaled whole fraction
+units input = case unsignedDecimal input of
+  Just (value, places) | value > 0 && places <= 6 -> Right (value * 10 ^ (6 - places))
   _ -> Left InvalidAmount
-  where
-    scaled whole fraction
-      | not (T.null whole) && T.all digit whole && T.all digit fraction && total > 0 = Right total
-      | otherwise = Left InvalidAmount
-      where total = T.foldl' (\n c -> n * 10 + toInteger (fromEnum c - fromEnum '0')) 0
-                      (whole <> T.justifyLeft 6 '0' fraction)
-    digit c = c >= '0' && c <= '9'

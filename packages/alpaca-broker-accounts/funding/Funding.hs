@@ -2,6 +2,7 @@
 module Funding
   ( Transport, Fault(..), Bucket(..), Key(..), Posting(..), readFunding, reconcile ) where
 
+import Alpaca.Broker.Decimal (unsignedDecimal)
 import Alpaca.Broker.Request (sandboxGet)
 import Control.Monad (unless)
 import Data.Aeson (Value, eitherDecodeStrict', withObject, (.:))
@@ -10,7 +11,6 @@ import Data.ByteString (ByteString)
 import qualified Data.ByteString as BS
 import qualified Data.Map.Strict as Map
 import Data.Text (Text)
-import qualified Data.Text as T
 import qualified Data.UUID.Types as UUID
 import Network.HTTP.Client (Request, setQueryString)
 import Network.HTTP.Types.URI (Query)
@@ -116,13 +116,6 @@ journal owner sign = withObject "cash journal" $ \o -> do
 -- Positive decimal text in the USD-only fixture. Parse to arbitrary-precision
 -- cents without rounding, binary floating point or exponent notation.
 usd :: Text -> Either Fault Integer
-usd amount = case T.splitOn "." amount of
-  [whole] -> scaled whole "00"
-  [whole, fraction] | T.length fraction `elem` [1,2] -> scaled whole (T.justifyLeft 2 '0' fraction)
+usd amount = case unsignedDecimal amount of
+  Just (value, places) | value > 0 && places <= 2 -> Right (value * 10 ^ (2 - places))
   _ -> Left InvalidAmount
-  where
-    scaled whole fraction
-      | not (T.null whole) && T.all digit whole && T.all digit fraction && total > 0 = Right total
-      | otherwise = Left InvalidAmount
-      where total = T.foldl' (\n c -> n * 10 + toInteger (fromEnum c - fromEnum '0')) 0 (whole <> fraction)
-    digit c = c >= '0' && c <= '9'

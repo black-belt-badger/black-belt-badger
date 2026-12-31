@@ -2,6 +2,7 @@ module Reports
   ( Transport, Fault(..), Allocation(..), Portfolio(..), Run(..), RunState(..), Drift(..)
   , readPortfolio, readRun, allocationDrift, displayBps ) where
 
+import Alpaca.Broker.Decimal (unsignedDecimal)
 import Alpaca.Broker.Request (sandboxGet)
 import Control.Monad (unless)
 import Data.Aeson (Object, Value, eitherDecodeStrict', withObject, (.:), (.:?))
@@ -49,17 +50,10 @@ parseWeight = withObject "weight" $ \row -> do
     pure (key, ratio)
 
 weight :: Text -> Either Fault Rational
-weight input = case T.splitOn "." input of
-  [whole] -> scaled whole ""
-  [whole, fraction] | not (T.null fraction) && T.length fraction <= 6 -> scaled whole fraction
+weight input = case unsignedDecimal input of
+  Just (value, places) | places <= 6, let total = 100 * 10 ^ places, value <= total ->
+    Right (value % total)
   _ -> Left InvalidAllocation
-  where
-    scaled whole fraction
-      | not (T.null whole) && T.all digit whole && T.all digit fraction && total <= 1 = Right total
-      | otherwise = Left InvalidAllocation
-      where total = T.foldl' (\n c -> n * 10 + toInteger (fromEnum c - fromEnum '0')) 0 (whole <> fraction)
-                      % (100 * 10 ^ T.length fraction)
-    digit c = c >= '0' && c <= '9'
 
 readRun :: Transport -> UUID.UUID -> UUID.UUID -> UUID.UUID -> IO (Either Fault Run)
 readRun send key account portfolio = report send "/v1/rebalancing/runs/" key $ withObject "run" $ \row -> do

@@ -1,6 +1,7 @@
 module Lending
   ( Transport, LendingStatus(..), Interest(..), Fault(..), readStatus, reconcile ) where
 
+import Alpaca.Broker.Decimal (unsignedDecimal)
 import Alpaca.Broker.Request (sandboxGet)
 import Control.Monad (unless)
 import Data.Aeson (FromJSON(parseJSON), Value, eitherDecodeStrict', withObject, withText, (.:), (.:?))
@@ -32,16 +33,9 @@ decimal = withText "exact decimal" $ \text ->
   let (sign, digits) = case T.stripPrefix "-" text of
         Just magnitude -> (-1, magnitude)
         Nothing -> (1, text)
-      ascii c = c >= '0' && c <= '9'
-      parse whole fraction
-        | not (T.null whole) && T.all ascii whole && T.all ascii fraction =
-            let n = T.foldl' (\total c -> total * 10 + toInteger (fromEnum c - fromEnum '0')) 0 (whole <> fraction)
-            in pure ((sign * n) % (10 ^ T.length fraction))
-        | otherwise = fail "Invalid decimal"
-  in case T.splitOn "." digits of
-    [whole] -> parse whole ""
-    [whole, fraction] | not (T.null fraction) -> parse whole fraction
-    _ -> fail "Invalid decimal"
+  in case unsignedDecimal digits of
+    Just (value, places) -> pure ((sign * value) % (10 ^ places))
+    Nothing -> fail "Invalid decimal"
 
 readStatus :: Transport -> UUID.UUID -> IO (Either Fault LendingStatus)
 readStatus send owner = get send (sandboxGet ("/v1/accounts/" <> UUID.toASCIIBytes owner)) $

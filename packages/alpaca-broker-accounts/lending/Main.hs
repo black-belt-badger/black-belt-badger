@@ -69,6 +69,18 @@ main = do
   status (snapshot (Just "NEW")) >>= check "Unknown lending status" (Right (Unrecognized "NEW"))
   status (object ["id" .= UUID.nil]) >>= check "Wrong account status" (Left WrongAccount)
 
+  script [("/v1/accounts/00000000-0000-0000-0000-00000000002e", "", 403, object [])]
+    (flip readStatus account) >>= check "Fully disclosed status read denial" (Left (ReadStatus 403))
+  let subaccount = UUID.fromWords 0 0 0 48
+  script [("/v1/accounts/00000000-0000-0000-0000-000000000030", "", 403, object [])]
+    (flip readStatus subaccount) >>= check "OmniSub customer status read denial" (Left (ReadStatus 403))
+
+  let mainAccount = UUID.fromWords 0 0 0 49
+      mainLoanQuery = "?account_id=00000000-0000-0000-0000-000000000031&start=2026-01-02&end=2026-01-05"
+  script [("/v1/fpsl/loans", mainLoanQuery, 403, object [])]
+    (\send -> reconcile send mainAccount "fixture-main" (day 2) (day 5)) >>=
+      check "OmniSub main oversight read denial" (Left (ReadStatus 403))
+
   let first = loan account 2 (Just (split "0.001" "1.101"))
       lastDay = loan account 4 (Just (split "0.009" "0.019"))
       adjusted = loan account 4 (Just (split "-0.0005" "0.019"))
