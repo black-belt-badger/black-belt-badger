@@ -60,7 +60,7 @@ main = do
     _ -> die "Expected first offering page"
   listing [] (page [] Nothing) (flip listPage Nothing) >>= check "Empty offering inventory" (Right (Page [] Nothing))
 
-  let detail route code reply key = script route [] code reply (flip readOffering key)
+  let detail route code reply key = script route [] code (object ["data" .= reply]) (flip readOffering key)
       oldRoute = "/v1/ipos/fixture%2Fold%20%2B"
       newRoute = "/v1/ipos/fixture-new"
   closed <- detail oldRoute 200 ended old >>= either (die . show) pure
@@ -78,6 +78,7 @@ main = do
   future <- detail newRoute 200 (offer new "FUTURE" False Nothing) new >>= either (die . show) pure
   check "Unknown availability preserved" (UnknownAvailability "FUTURE") (availability future)
   check "Unknown window" (Assessment WindowUnknown FixtureEligible) (assess future FixtureEligible)
+  script newRoute [] 200 opened (flip readOffering new) >>= check "Missing detail envelope" (Left InvalidResponse)
   detail oldRoute 200 opened old >>= check "Wrong offering identity" (Left WrongOffering)
   detail newRoute 403 (object []) new >>= check "Read scope denial" (Left (ReadStatus 403))
   detail newRoute 404 (object []) new >>= check "Missing offering" (Left (ReadStatus 404))

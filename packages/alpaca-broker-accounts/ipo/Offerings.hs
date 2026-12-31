@@ -44,6 +44,10 @@ data Page = Page [Offering] (Maybe Text) deriving (Eq, Show)
 instance FromJSON Page where
   parseJSON = withObject "offering page" $ \row -> Page <$> row .: "data" <*> row .: "next_page_token"
 
+newtype Detail = Detail Offering
+instance FromJSON Detail where
+  parseJSON = withObject "offering detail" $ \row -> Detail <$> row .: "data"
+
 -- Account evidence comes from the caller's separate fixture. A public
 -- offering snapshot does not report account permissions or reserve shares.
 data AccountEvidence = FixtureEligible | Restricted | EligibilityUnknown deriving (Eq, Show)
@@ -73,7 +77,7 @@ readOffering send key
   | otherwise = do
       result <- readResponse send (sandboxGet ("/v1/ipos/" <> urlEncode True (encodeUtf8 key)))
       pure $ do
-        offering <- result
+        Detail offering <- result
         if reference offering == key then Right offering else Left WrongOffering
 
 readResponse :: FromJSON a => Transport -> Request -> IO (Either Fault a)
