@@ -82,3 +82,10 @@ executable broker-ipo-rehearsal
   hs-source-dirs: ipo, src
   build-depends: aeson >=2.2 && <2.3, bytestring ==0.12.*, http-types >=0.12 && <0.13,
                  text ==2.1.*, time >=1.12 && <1.15
+
+executable broker-lending-rehearsal
+  import: defaults
+  main-is: Main.hs
+  other-modules: Lending, Alpaca.Broker.Request
+  hs-source-dirs: lending, src
+  build-depends: aeson >=2.2 && <2.3, bytestring ==0.12.*, containers, text ==2.1.*, time >=1.12 && <1.15
