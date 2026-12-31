@@ -19,3 +19,4 @@ fi
 echo 'Verified fictional activities, document dates, bounded downloads and redacted failures'
 "$bin/broker-funding-rehearsal"
 "$bin/broker-availability-rehearsal"
+"$bin/broker-crypto-wallet-rehearsal"

@@ -88,6 +88,14 @@ The fixtures reuse the same reference across both products, check exact balances
 
 The installed fixture makes no HTTP requests. All credits, failures, settlements and reversals are local simulations.
 
+## Crypto wallet addresses and transfer history
+
+The installed `broker-crypto-wallet-rehearsal` makes scripted account-scoped GETs only. `/v1/accounts/{account_id}/wallets` is sent with an empty query. The documented `asset` filter can provision an address, so the rehearsal always omits it. Returned addresses are opaque metadata alongside `chain`, creation time, and an asset label when supplied. The decoder preserves a missing asset. The `chain` field identifies the network family and does not by itself establish the network environment or token contract. [Wallet listing](https://docs.alpaca.markets/us/reference/listcryptofundingwallets-1)
+
+`/v1/accounts/{account_id}/wallets/transfers` supplies UUID, chain, asset, direction, decimal amount and status. Separate scripted snapshots show the same transfers move from processing to complete or failed. Unknown statuses keep their spelling. The fixture supports the ETH and SOL chain identifiers and a USDC-only transfer projection, using exact integer millionths. It checks one millionth, an amount above floating-point integer precision after scaling, and rejects extra fractional places without rounding. Other chains and assets return typed errors in this narrow model. [Broker transfer history](https://docs.alpaca.markets/us/reference/listcryptofundingtransfers-1)
+
+Alpaca documents Ethereum Sepolia and Solana Devnet for USDC sandbox examples. Actual Crypto Wallets enablement requires Alpaca and remains unverified for this project. The installed rehearsal uses fictional addresses and local responses. Address creation, signing, transaction submission, and any movement of assets are outside this scope. [Crypto Wallets guide](https://docs.alpaca.markets/us/docs/crypto-wallets-api)
+
 ## Full offline verification
 
-From this package directory run `bash ../alpaca-broker-authx/scripts/offline.sh bash scripts/verify-installed.sh`. This command installs the Accounts source archive and runs its seven account cases and the onboarding, order-history, reporting, funding history and funding availability rehearsals. Broker Accounts CI runs the same installed fixtures while rebuilding the [composed AuthX consumer](../alpaca-broker-boundary/README.md) from three archives. US Broker sandbox access is pending. A live read requires separate maintainer authorization.
+From this package directory run `bash ../alpaca-broker-authx/scripts/offline.sh bash scripts/verify-installed.sh`. This command installs the Accounts source archive and runs its seven account cases and the onboarding, order-history, reporting, funding history, funding availability and crypto wallet rehearsals. Broker Accounts CI runs the same installed fixtures while rebuilding the [composed AuthX consumer](../alpaca-broker-boundary/README.md) from three archives. US Broker sandbox access is pending. A live read requires separate maintainer authorization.
