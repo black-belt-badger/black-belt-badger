@@ -54,7 +54,7 @@ main = do
                path request, queryString request, requestHeaders request)
             pure (status, LBS.toStrict (encode body))
       report key = object ["id" .= key, "status" .= ("ACTIVE" :: Text),
-                           "currency" .= ("UKR" :: Text), "enabled_assets" .= (["us_equity"] :: [Text])]
+                           "currency" .= ("GBP" :: Text), "enabled_assets" .= (["us_equity"] :: [Text])]
   run 200 (report account) >>= check "Synthetic UK account identity and status"
     (Right (Account (UUID.toText account) (Just Active)))
   run 200 (report UUID.nil) >>= check "Wrong UK account identity" (Left (UkLookupFailed InvalidLookupResponse))
