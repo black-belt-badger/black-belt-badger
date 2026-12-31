@@ -75,6 +75,19 @@ Each ledger snapshot records pending, settled, returned and reversed amounts sep
 
 A full ten-row page or an oversized body fails the rehearsal instead of certifying partial coverage. A denied read stops without retry. API grants for Funding and the applicable account population, rail eligibility, enabled currencies, and live sandbox behavior remain deferred. The fixture sends no live requests and performs no mutations. [Broker credential permissions](https://docs.alpaca.markets/us/docs/credential-management)
 
+## Funding Wallets and Instant Funding
+
+The installed `broker-availability-rehearsal` uses synthetic observations and exact USD cents. A wallet deposit contributes nothing while pending or after failure. Once complete it increases settled cash. An Instant Funding credit increases provisional buying power while settled cash stays fixed. Settlement moves the same amount to settled cash and leaves total funding buying power unchanged. Canceling an unsettled Instant Funding credit removes its provisional amount without changing settled cash.
+
+The fixtures reuse the same reference across both products, check exact balances after each transition, and reject duplicate or out-of-order changes. The wallet reversal is an explicitly fictional compensating ledger adjustment against a completed deposit. It removes that deposit’s balance contribution while preserving the original wallet transfer’s terminal status. Instant Funding cancellation and wallet adjustment leave the other product’s contribution intact. The model tracks funding only. It excludes spending, margin, fees, FX, and the debit that can arise when a customer spends an instant credit before cancellation.
+
+| Product | Sandbox evidence and enablement |
+| --- | --- |
+| Funding Wallets | **Project enablement unverified.** Confirm the account is onboarded and can retrieve its funding wallet before a separately authorized demo deposit. Alpaca documents a sandbox demo deposit and excludes end-to-end testing via US local rails. [Wallet guide](https://docs.alpaca.markets/us/docs/funding-wallets) · [Wallet lookup](https://docs.alpaca.markets/us/reference/getfundingwallet) |
+| Instant Funding | **Project enablement unverified.** Alpaca documents sandbox enablement through sales or customer success. Confirm this product’s grant independently, including any partner limit or settlement account requirements. [Instant Funding](https://docs.alpaca.markets/us/docs/instant-funding) · [Sandbox enablement](https://docs.alpaca.markets/us/v1.1/docs/instant-funding-1) |
+
+The installed fixture makes no HTTP requests. All credits, failures, settlements and reversals are local simulations.
+
 ## Full offline verification
 
-From this package directory run `bash ../alpaca-broker-authx/scripts/offline.sh bash scripts/verify-installed.sh`. This command installs the Accounts source archive and runs its seven account cases and the onboarding, order-history, reporting and funding rehearsals. Broker Accounts CI runs the same installed fixtures while rebuilding the [composed AuthX consumer](../alpaca-broker-boundary/README.md) from three archives. US Broker sandbox access is pending. A live read requires separate maintainer authorization.
+From this package directory run `bash ../alpaca-broker-authx/scripts/offline.sh bash scripts/verify-installed.sh`. This command installs the Accounts source archive and runs its seven account cases and the onboarding, order-history, reporting, funding history and funding availability rehearsals. Broker Accounts CI runs the same installed fixtures while rebuilding the [composed AuthX consumer](../alpaca-broker-boundary/README.md) from three archives. US Broker sandbox access is pending. A live read requires separate maintainer authorization.
