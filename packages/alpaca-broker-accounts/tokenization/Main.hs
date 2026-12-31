@@ -17,14 +17,14 @@ uuid = UUID.fromWords 0 0 0 . fromIntegral
 owner :: UUID.UUID
 owner = uuid 47
 
-script :: BS.ByteString -> Int -> Value -> (Transport -> IO a) -> IO a
-script route code body run = do
+script :: BS.ByteString -> BS.ByteString -> Int -> Value -> (Transport -> IO a) -> IO a
+script accountPath route code body run = do
   called <- newIORef False
   result <- run $ \req -> do
     readIORef called >>= check "Unexpected extra ITN GET" False
     writeIORef called True
     check "ITN request" ("GET", "broker-api.sandbox.alpaca.markets", True, 443, 0,
-                          "/v1/accounts/00000000-0000-0000-0000-00000000002f/tokenization/requests/" <> route, "")
+                          "/v1/accounts/" <> accountPath <> "/tokenization/requests/" <> route, "")
       (method req, host req, secure req, port req, redirectCount req, path req, queryString req)
     pure (code, LBS.toStrict (encode body))
   readIORef called >>= check "Missing ITN GET" True
@@ -47,8 +47,9 @@ main = do
         [object ["underlying" .= ("FIX" :: Text), "token" .= ("FIX-T" :: Text), "networks" .= (["solana"] :: [Text])],
          object ["underlying" .= ("FIX" :: Text), "token" .= ("FIX-E" :: Text), "networks" .= (["ethereum"] :: [Text])]]]
   catalog <- either (die . show) pure (decodeCatalog "xstocks" (LBS.toStrict (encode catalogBody)))
-  let first = script "00000000-0000-0000-0000-000000000001"
-      second = script "00000000-0000-0000-0000-000000000002"
+  let issuerScript = script "00000000-0000-0000-0000-00000000002f"
+      first = issuerScript "00000000-0000-0000-0000-000000000001"
+      second = issuerScript "00000000-0000-0000-0000-000000000002"
       readFirst = readFirstWith 200
       readFirstWith code body = first code body (\send -> readStatus send catalog owner (uuid 1))
       readSecond body = second 200 body (\send -> readStatus send catalog owner (uuid 2))
@@ -70,5 +71,7 @@ main = do
   readFirst (report 1 "mint" "ondo" "solana" "FIX-T" "pending" Nothing) >>=
     check "Wrong issuer catalog" (Left UnmappedAsset)
   readFirst (redemption "rejected" Nothing) >>= check "Wrong request ID" (Left WrongIdentity)
-  readFirstWith 403 (object []) >>= check "Read denied" (Left (ReadStatus 403))
+  readFirstWith 403 (object []) >>= check "Issuer read denied" (Left (ReadStatus 403))
+  script "00000000-0000-0000-0000-000000000030" "00000000-0000-0000-0000-000000000001" 403 (object [])
+    (\send -> readStatus send catalog (uuid 48) (uuid 1)) >>= check "Authorized participant read denied" (Left (ReadStatus 403))
   putStrLn "Verified ITN trace: pending request and pending shares, pending request and completed shares, rejected request and absent transfer status"

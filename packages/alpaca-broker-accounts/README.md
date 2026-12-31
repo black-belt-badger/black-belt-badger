@@ -146,3 +146,23 @@ Project sandbox access, partner enablement and linked account grants remain unve
 ## Full offline verification
 
 From this package directory run `bash ../alpaca-broker-authx/scripts/offline.sh bash scripts/verify-installed.sh`. This command installs the Accounts source archive and runs its seven account cases and the onboarding, order-history, reporting, funding history, funding availability, crypto wallet, rebalancing, IPO, lending and tokenization rehearsals. Broker Accounts CI runs the same installed fixtures while rebuilding the [composed AuthX consumer](../alpaca-broker-boundary/README.md) from three archives. US Broker sandbox access is pending. A live read requires separate maintainer authorization.
+
+## Specialist Broker integration review
+
+The installed archive suite replays each specialist product below and the #41 funding ledger baseline. The shared decimal parser returns an unscaled integer and a fractional digit count. Each consumer still sets its own unit and validation policy. The funding ledger requires positive USD amounts at cent precision before applying direction. USDC history requires positive amounts at six fractional places or fewer. Rebalance weights are exact percentages and lendable interest is signed, including sub-cent corrections. Funding availability already takes integer USD cents. IPO prices remain decimal text, and ITN quantities are outside the status projection.
+
+Lifecycle types stay local to their products. Wallet settlement changes cash, while Instant Funding can change buying power before settlement. Crypto transfer completion represents a different event from rebalance completion, and an adjusted rebalance can leave residual drift. IPO offering availability and account eligibility are independent. FPSL enrollment status carries no accrual or payout guarantee. The ITN request and underlying-share transfer states can differ. These distinctions would be lost in a shared lifecycle enum.
+
+Each case below scripts a forbidden read for the named role or scope and asserts the request path and exact count. The fictional 403 means the read was denied. It supplies no evidence about the broker's real entitlement rules, the product lifecycle, or customer eligibility. The same credential is never assumed to cover another role.
+
+| Product | Denial replay | Ship or defer |
+| --- | --- | --- |
+| Funding Wallets (#42) | Customer wallet lookup returns 403 through the partner read transport. | Ship the offline deposit and ledger-adjustment rehearsal. Defer live wallet reads and rail behavior until the customer account is onboarded and its enablement is confirmed. |
+| Instant Funding (#42) | Partner reconciliation report returns 403 independently of the wallet lookup. | Ship the offline provisional-credit and settlement rehearsal. Defer live reporting and settlement pending product enablement and confirmed partner settlement accounts. |
+| Crypto Wallets (#43) | Customer wallet listing and transfer history each return 403. | Ship the offline query-free address and USDC history slice. Defer live reads until the wallet grant and supported chains are verified. |
+| Rebalancing (#44) | Report read for the account-scoped run returns 403. | Ship the offline allocation, drift and adjusted completion report. Defer live reads pending correspondent enablement and account eligibility. Order generation is outside this slice. |
+| IPO (#45) | Partner offering detail returns 403. A separate local fixture represents a restricted account with a visible offering. | Ship the offline discovery and window report. Defer live discovery pending read scope. Participation requires separate account and partner checks. |
+| FPSL (#46) | Fully disclosed and OmniSub customer status reads return 403 for their respective account routes. A distinct OmniSub main oversight history read also returns 403. | Ship the offline status and accrual checks. Defer live status and reporting pending the applicable enrollment model, read grants and statement evidence. |
+| Instant Tokenization Network (#47) | Issuer and authorized participant each receive a 403 on their own account-scoped status read. | Ship the offline asset mapping and status trace. Defer live status until partner onboarding, account links and scoped access are verified. |
+
+All decisions refer to the installed examples in this repository. No SDK release or live partner access is implied. The documented routes for the new funding denial fixtures are the [wallet lookup](https://docs.alpaca.markets/us/reference/getfundingwallet) and [Instant Funding report](https://docs.alpaca.markets/us/reference/get-v1-instant-funding-reports).
