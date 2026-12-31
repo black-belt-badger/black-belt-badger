@@ -102,3 +102,9 @@ executable broker-eu-account-rehearsal
   main-is: Main.hs
   hs-source-dirs: europe
   build-depends: alpaca-broker-accounts, aeson >=2.2 && <2.3, bytestring ==0.12.*, text ==2.1.*
+
+executable broker-uk-account-rehearsal
+  import: defaults
+  main-is: Main.hs
+  hs-source-dirs: uk
+  build-depends: alpaca-broker-accounts, aeson >=2.2 && <2.3, bytestring ==0.12.*, text ==2.1.*

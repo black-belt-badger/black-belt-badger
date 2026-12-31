@@ -147,9 +147,13 @@ Project sandbox access, partner enablement and linked account grants remain unve
 
 The installed `broker-eu-account-rehearsal` requires explicit EU sandbox AuthX and Broker origins. It uses one scripted EU account GET and checks identity and status. Missing, mixed-region and mixed-environment origins stop before dispatch. A denial or redirect stops without fallback. See the [EU capability comparison](../../docs/alpaca-eu-broker-capabilities.md) for documented hosts, account requirements, instruments, funding, feeds and deferred access.
 
+## UK sandbox account lookup
+
+The installed `broker-uk-account-rehearsal` requires the documented UK sandbox AuthX and Broker origins. It checks account identity and status through one scripted UK GET. Missing, EU, US and mixed pairs fail before dispatch. A UK read denial or redirect stops after one GET. The [UK capability inventory](../../docs/alpaca-uk-broker-capabilities.md) records UK-specific credentials, onboarding, instruments, funding, identifiers, and feeds.
+
 ## Full offline verification
 
-From this package directory run `bash ../alpaca-broker-authx/scripts/offline.sh bash scripts/verify-installed.sh`. This command installs the Accounts source archive and runs its seven account cases and the onboarding, order-history, reporting, funding history, funding availability, crypto wallet, rebalancing, IPO, lending, tokenization and EU account rehearsals. Broker Accounts CI runs the same installed fixtures while rebuilding the [composed AuthX consumer](../alpaca-broker-boundary/README.md) from three archives. US Broker sandbox access is pending. A live read requires separate maintainer authorization.
+From this package directory run `bash ../alpaca-broker-authx/scripts/offline.sh bash scripts/verify-installed.sh`. This command installs the Accounts source archive and runs its seven account cases and the onboarding, order-history, reporting, funding history, funding availability, crypto wallet, rebalancing, IPO, lending, tokenization, EU account and UK account rehearsals. Broker Accounts CI runs the same installed fixtures while rebuilding the [composed AuthX consumer](../alpaca-broker-boundary/README.md) from three archives. US Broker sandbox access is pending. A live read requires separate maintainer authorization.
 
 ## Specialist Broker integration review
 

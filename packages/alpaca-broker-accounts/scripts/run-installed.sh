@@ -25,3 +25,4 @@ echo 'Verified fictional activities, document dates, bounded downloads and redac
 "$bin/broker-lending-rehearsal"
 "$bin/broker-tokenization-rehearsal"
 "$bin/broker-eu-account-rehearsal"
+"$bin/broker-uk-account-rehearsal"
