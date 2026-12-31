@@ -6,6 +6,8 @@ module Alpaca.Broker.Accounts
   , lookupAccount
   , EuLookupError (..)
   , lookupEuSandboxAccount
+  , UkLookupError (..)
+  , lookupUkSandboxAccount
   , listAccounts
   ) where
 
@@ -92,15 +94,33 @@ data EuLookupError = MissingEuOrigin | InvalidEuOrigin | EuLookupFailed LookupEr
 -- The caller owns transport. This function does not acquire or attach a token.
 lookupEuSandboxAccount :: (Request -> IO (Int, ByteString)) -> Maybe ByteString -> Maybe ByteString
                        -> UUID.UUID -> IO (Either EuLookupError Account)
-lookupEuSandboxAccount send auth broker key = case (auth, broker) of
-  (Just authOrigin, Just brokerOrigin)
-    | BS.null authOrigin || BS.null brokerOrigin -> pure (Left MissingEuOrigin)
-    | authOrigin == "https://authx.sandbox.eu.alpaca.markets"
-    , brokerOrigin == "https://" <> euBrokerHost ->
-        either (Left . EuLookupFailed) Right <$> lookupAt (httpsGet euBrokerHost "/v1/accounts") send key
-    | otherwise -> pure (Left InvalidEuOrigin)
-  _ -> pure (Left MissingEuOrigin)
-  where euBrokerHost = "broker-api.sandbox.eu.alpaca.markets"
+lookupEuSandboxAccount = lookupRegionalSandbox
+  "authx.sandbox.eu.alpaca.markets" "broker-api.sandbox.eu.alpaca.markets"
+  MissingEuOrigin InvalidEuOrigin EuLookupFailed
+
+data UkLookupError = MissingUkOrigin | InvalidUkOrigin | UkLookupFailed LookupError
+  deriving (Eq, Show)
+
+-- | Offline UK sandbox boundary. Require the exact UK pair before dispatch.
+-- The caller owns transport. This function does not acquire or attach a token.
+lookupUkSandboxAccount :: (Request -> IO (Int, ByteString)) -> Maybe ByteString -> Maybe ByteString
+                       -> UUID.UUID -> IO (Either UkLookupError Account)
+lookupUkSandboxAccount = lookupRegionalSandbox
+  "authx.sandbox.uk.alpaca.markets" "broker-api.sandbox.uk.alpaca.markets"
+  MissingUkOrigin InvalidUkOrigin UkLookupFailed
+
+lookupRegionalSandbox :: ByteString -> ByteString -> err -> err -> (LookupError -> err)
+                      -> (Request -> IO (Int, ByteString)) -> Maybe ByteString -> Maybe ByteString
+                      -> UUID.UUID -> IO (Either err Account)
+lookupRegionalSandbox authHost brokerHost missing invalid readError send auth broker key =
+  case (auth, broker) of
+    (Just authOrigin, Just brokerOrigin)
+      | BS.null authOrigin || BS.null brokerOrigin -> pure (Left missing)
+      | authOrigin == "https://" <> authHost
+      , brokerOrigin == "https://" <> brokerHost ->
+          either (Left . readError) Right <$> lookupAt (httpsGet brokerHost "/v1/accounts") send key
+      | otherwise -> pure (Left invalid)
+    _ -> pure (Left missing)
 
 lookupAt :: Request -> (Request -> IO (Int, ByteString)) -> UUID.UUID -> IO (Either LookupError Account)
 lookupAt target send key = do
