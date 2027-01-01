@@ -1,0 +1,14 @@
+{
+  "type": "start", "agent": "zeroshot", "host": "sample-host", "repo": "example/project",
+  "growth": {"scratch": {"bytes": 700, "inodes": 2}},
+  "run": {
+    "id": "job", "owner": "sample-owner", "work": {"issue": "example/project#7"},
+    "revision": "1111111111111111111111111111111111111111",
+    "branch": "example-7", "checkout": "/sample/native/runner/job",
+    "previousParts": [], "state": "active",
+    "hold": {"reason": "Awaiting handoff", "nextOwner": "sample-owner", "recheck": "Check controller history"},
+    "resources": [
+      {"path": "/sample/private/job", "class": "build", "filesystem": "uuid:sample-system", "shared": false}
+    ]
+  }
+}

@@ -106,5 +106,6 @@ The existing CI job also checks that a missing state directory fails closed.
 | External volume | Observed on one Linux workstation. Both tools resolved the same compiler. A native worktree bind shared the external disk. Two tmpfs mounts were distinct. A wrong UUID was refused. |
 | Internal only | Exercised on synthetic fixtures. The second workstation was offline. Its mounts, tool paths, free space and appropriate floors remain unverified. |
 
-No launcher integration or live rollout is implied. [#156](https://github.com/black-belt-badger/black-belt-badger/issues/156)
-owns registration and handoff.
+For a new managed stage, [register the run](HANDOFF.md) with `storage-run start`.
+It performs the reservation in this same journal. Do not reserve twice.
+No live rollout is implied.

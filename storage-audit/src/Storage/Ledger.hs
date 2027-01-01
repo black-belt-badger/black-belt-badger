@@ -1,8 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
-module Storage.Ledger (Action(..), transact, replay) where
+module Storage.Ledger (Action(..), transact, reserveAfter, replay) where
 
-import Control.Exception (bracket)
-import Control.Monad (foldM, unless, when)
+import Control.Monad (foldM)
 import Data.Aeson (FromJSON(..), encode, object, withObject, (.:), (.=))
 import qualified Data.Aeson.KeyMap as K
 import qualified Data.ByteString.Char8 as B
@@ -13,12 +12,7 @@ import Evidence.JSON (decodeEvidence)
 import Storage.Capacity
 import Storage.Input (check, nonempty)
 import System.FilePath ((</>))
-import System.IO (SeekMode(AbsoluteSeek))
-import System.Posix.Files
-import System.Posix.IO (openFd)
-import System.Posix.IO.ByteString hiding (openFd)
-import System.Posix.Unistd (fileSynchronise)
-import System.Posix.User (getEffectiveUserID)
+import Storage.Journal (Journal(Claims), withJournal)
 
 data Action = Check | Reserve | Remaining deriving Eq
 data Entry = Entry Bool Text Budget
@@ -48,34 +42,21 @@ replay raw = do
       Left _ -> Left "invalid ledger"
       Right entry -> transition acc entry
 
--- One pre-existing, local journal for this workstation account. One command
--- per process. POSIX record locks are process-wide, so never open a second
--- descriptor for this inode during the transaction.
 transact :: FilePath -> Action -> (Profile -> IO (Either String Spaces)) -> Request
          -> IO (Either String ())
-transact dir action measure request = do
-  uid <- getEffectiveUserID
-  parent <- getSymbolicLinkStatus dir
-  let owned f mode = fileOwner f == uid && fileMode f `intersectFileModes` accessModes == mode
-      private f = owned f 0o600 && isRegularFile f && linkCount f == 1
-      profile = dir </> "profile.json"
-      journal = dir </> "claims.jsonl"
-      writing = action /= Check
-      flags = defaultFileFlags { nofollow = True, cloexec = True, nonBlock = True, append = writing }
-  unless (isDirectory parent && owned parent 0o700) (fail "private state required")
-  config <- getSymbolicLinkStatus profile
-  before <- getSymbolicLinkStatus journal
-  unless (private config && private before) (fail "private regular files required")
-  bracket (openFd journal (if writing then ReadWrite else ReadOnly) flags) closeFd $ \fd -> do
-    waitToSetLock fd (if writing then WriteLock else ReadLock, AbsoluteSeek, 0, 0)
-    current <- getFdStatus fd
-    unless (private current && fileID before == fileID current && deviceID before == deviceID current)
-           (fail "changed ledger")
-    let size = fromIntegral (fileSize current) :: Integer
-        bound = 16 * 1024 * 1024
-    when (size > bound) (fail "ledger limit")
-    raw <- if size == 0 then pure B.empty else fdRead fd (fromIntegral size)
-    unless (toInteger (B.length raw) == size) (fail "incomplete read")
+transact dir action = decide dir action (const (pure ()))
+
+-- Write the launch receipt durably after admission, before the grant.
+-- A crash between the two leaves an explicit hold, never an unowned grant.
+reserveAfter :: FilePath -> (Profile -> IO ()) -> (Profile -> IO (Either String Spaces))
+             -> Request -> IO (Either String ())
+reserveAfter dir = decide dir Reserve
+
+decide :: FilePath -> Action -> (Profile -> IO ()) -> (Profile -> IO (Either String Spaces))
+       -> Request -> IO (Either String ())
+decide dir action before measure request =
+  withJournal dir Claims (action /= Check) $ \raw record -> do
+    let profile = dir </> "profile.json"
     p <- B.readFile profile >>= either (const (fail "invalid profile")) pure . decodeEvidence
     case (,) <$> replay raw <*> resolve p request of
       Left err -> pure (Left err)
@@ -88,10 +69,5 @@ transact dir action measure request = do
           pure (measured >>= \spaces -> admit (slots p) spaces history pair)
           else pure (() <$ transition history entry)
         case decision of
-          Right () | writing -> do
-            when (size + toInteger (B.length line) > bound) (fail "ledger full")
-            written <- fdWrite fd line
-            unless (fromIntegral written == B.length line) (fail "incomplete append")
-            fileSynchronise fd
-            pure (Right ())
+          Right () | action /= Check -> before p >> record line >> pure (Right ())
           _ -> pure decision

@@ -1,0 +1,6 @@
+{
+  "type": "handoff", "run": "job", "part": "successor", "state": "finished",
+  "delivery": {"pr": "example/project#8", "revision": "2222222222222222222222222222222222222222"},
+  "remote": "present",
+  "hold": {"reason": "Delivery awaiting verification", "nextOwner": "sample-reviewer", "recheck": "After landed CI"}
+}

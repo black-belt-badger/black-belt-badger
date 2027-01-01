@@ -1,0 +1,4 @@
+{
+  "type": "resume", "run": "job", "part": "successor",
+  "resumedFrom": "job", "resources": []
+}

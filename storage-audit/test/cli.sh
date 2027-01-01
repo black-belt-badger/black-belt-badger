@@ -31,3 +31,13 @@ done
 status=0
 "$capacity" --apply "$sample/growth.json" >/dev/null 2>&1 || status=$?
 test "$status" = 1
+
+# Hook notices have no state or launcher authority. A missing register blocks
+# a real start even when a plan is syntactically valid.
+run="$(dirname "$bin")/storage-run"
+notice='{"run":"example","part":"part-2","signal":"stopped"}'
+message=$(XDG_STATE_HOME=/dev/null PATH="" "$run" signal <<<"$notice")
+test "$(jq -r .signal <<<"$message")" = stopped
+if "$run" signal <<<'{"run":"r","part":"p","signal":"remove"}' >/dev/null 2>&1; then exit 1; fi
+if XDG_STATE_HOME=/dev/null "$run" start "$sample/launch.json" >/dev/null 2>&1; then exit 1; fi
+if "$run" --apply "$sample/launch.json" >/dev/null 2>&1; then exit 1; fi

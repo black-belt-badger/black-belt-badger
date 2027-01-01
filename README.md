@@ -10,7 +10,7 @@ Use the [maintainer, delegation and review policy](docs/maintainer-policy.md) to
 
 [Audit project cards](board-audit/README.md) against repository issues. Start with the synthetic offline example. The command can preview status changes and has no write mode.
 
-[Account for run storage](storage-audit/README.md) before writing large files. Record ownership, retain review evidence and report unassigned space without deleting anything.
+[Register a run and hand it off](storage-audit/HANDOFF.md) before starting expensive work. Use the same procedure for a change and a local experiment. [Audit storage](storage-audit/README.md) without deleting anything.
 
 [Check the Counter model](counter/README.md) with `./counter/verify.sh` to exercise the public Quint runner from a separate Stack project.
 
