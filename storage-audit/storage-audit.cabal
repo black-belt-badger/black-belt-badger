@@ -1,0 +1,31 @@
+cabal-version: 3.0
+name: storage-audit
+version: 0.1.0.0
+build-type: Simple
+synopsis: Reconcile private run registrations with a read-only inventory
+extra-source-files: README.md, example/*.json, example/*.txt, test/cli.sh
+
+common settings
+  default-language: Haskell2010
+  ghc-options: -Wall -Wcompat
+  build-depends: base >=4.20 && <5, bytestring
+
+library
+  import: settings
+  hs-source-dirs: src
+  exposed-modules: Storage.Audit
+  other-modules: Storage.Input
+  build-depends: aeson >=2.2 && <2.3, containers, evidence-json, text
+
+executable storage-audit
+  import: settings
+  hs-source-dirs: app
+  main-is: Main.hs
+  build-depends: storage-audit
+
+test-suite storage-tests
+  import: settings
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: Spec.hs
+  build-depends: storage-audit, hspec

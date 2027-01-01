@@ -5,6 +5,7 @@ on:
     paths:
       - workflow-replay/**
       - board-audit/**
+      - storage-audit/**
       - packages/evidence-json/**
       - stack.yaml
       - stack.yaml.lock
@@ -14,6 +15,7 @@ on:
     paths:
       - workflow-replay/**
       - board-audit/**
+      - storage-audit/**
       - packages/evidence-json/**
       - stack.yaml
       - stack.yaml.lock
@@ -39,7 +41,7 @@ jobs:
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: ~/.stack/snapshots
-          key: replay-ubuntu24-${{ runner.arch }}-ghc9.10.3-stack3.11.1-${{ hashFiles('stack.yaml.lock', 'workflow-replay/*.cabal', 'board-audit/*.cabal', 'packages/evidence-json/*.cabal') }}
+          key: replay-ubuntu24-${{ runner.arch }}-ghc9.10.3-stack3.11.1-${{ hashFiles('stack.yaml.lock', 'workflow-replay/*.cabal', 'board-audit/*.cabal', 'storage-audit/*.cabal', 'packages/evidence-json/*.cabal') }}
           restore-keys: replay-ubuntu24-${{ runner.arch }}-ghc9.10.3-stack3.11.1-${{ hashFiles('stack.yaml.lock', 'workflow-replay/*.cabal') }}
       - name: Test the rules and compare both CLI transcripts
         run: |
@@ -73,6 +75,7 @@ jobs:
         run: |
           bin="$(stack --system-ghc --no-install-ghc --lock-file error-on-write path --local-install-root)/bin"
           bash board-audit/test/output-failures.sh "$bin"
+          bash storage-audit/test/cli.sh "$bin/storage-audit"
       - name: Exercise GitHub collection with a local stand-in
         run: |
           bin="$(stack --system-ghc --no-install-ghc --lock-file error-on-write path --local-install-root)/bin"
