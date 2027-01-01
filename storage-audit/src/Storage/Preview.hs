@@ -46,8 +46,11 @@ instance FromJSON Request where
     check (K.member "experiment" work == maybe True (const False) p)
     Request p o runs <$> parseJSON (Object inv) <*> pure r <*> pure d <*> pure control <*> pure facts
 
-data Preview = Preview { generation :: String, report :: String } deriving Show
-data Row = Row String (Maybe Integer) [String]
+-- Indices into the selected declaration. This is a review result only.
+data Preview = Preview
+  { generation :: String, report :: String, reviewableOutputs :: [Int] } deriving Show
+data Kind = Other String | PrivateOutput Int
+data Row = Row Kind (Maybe Integer) [String]
 
 -- The generation binds the full local inputs, policy, mode and observations,
 -- not merely the rendered counters. It is a change detector, never authority.
@@ -69,13 +72,15 @@ preview mode expected raw now delivery = do
         Just integration -> ["Replay " ++ replayResult integration,
           if null (deliveryHolds integration) then "Delivery checks passed"
           else "Delivery hold " ++ intercalate ", " (deliveryHolds integration)]
-      line (Row kind size reasons) = kind ++ " bytes=" ++ maybe "unknown" show size ++
+      label (Other s) = s
+      label (PrivateOutput i) = "private output [" ++ show i ++ "]"
+      line (Row kind size reasons) = label kind ++ " bytes=" ++ maybe "unknown" show size ++
         if null reasons then " review only" else " hold " ++ intercalate ", " reasons
       text = unlines $ ["Read-only " ++ mode ++ " preview. No action authorized.",
         "Generation " ++ stamp] ++ result ++
         map line (sortOn (\(Row _ bytes _) -> Down bytes) rows) ++
         ["Recheck ownership, evidence, activity, mounts, Git tips and delivery before any separate decision."]
-  pure (Preview stamp text)
+  pure (Preview stamp text [i | Row (PrivateOutput i) _ [] <- rows])
 
 matches :: ToJSON a => Object -> Key -> a -> Bool
 matches o k value = K.lookup k o == Just (toJSON value)
@@ -175,22 +180,22 @@ candidates req proof common = map output (zip [0::Int ..] claims) ++ gitRows
       require "git-users" (matches git "active" False && matches git "otherUsers" (0::Int))
     refChecks = gitSafe ++ concat [snd (resource req c) | c@(Claim p "git" _ _) <- claims, checkout p]
     gitRows =
-      [Row "local checkout" Nothing (gitSafe ++ ["missing-checkout"]) | null gitClaims] ++
-      [Row "local branch" Nothing (refChecks ++ require "checked-out" (matches git "checkedOut" False)),
-       Row "remote ref" Nothing (refChecks ++ require "remote-tip-or-protection" (maybe False remoteMatches proof)
+      [Row (Other "local checkout") Nothing (gitSafe ++ ["missing-checkout"]) | null gitClaims] ++
+      [Row (Other "local branch") Nothing (refChecks ++ require "checked-out" (matches git "checkedOut" False)),
+       Row (Other "remote ref") Nothing (refChecks ++ require "remote-tip-or-protection" (maybe False remoteMatches proof)
          ++ require "remote-users" (matches git "remoteUsers" (0::Int) && matches git "remoteProtected" False)),
-       Row "managed app state" Nothing ["native-owner-only"]]
+       Row (Other "managed app state") Nothing ["native-owner-only"]]
     outsideCheckout path = case K.lookup "checkout" (declaration req) of
       Just (String p) -> disjoint [path,p]
       Just Null -> True
       _ -> False
     output (index,c@(Claim path kind _ _)) =
       let (bytes, problems) = resource req c
-          label k = k ++ " [" ++ show index ++ "]"
+          label k = Other (k ++ " [" ++ show index ++ "]")
           keep = if kind == "evidence" then "retained-evidence" else "outside-private-outputs"
       in case kind of
         "git" | checkout path -> Row (label "local checkout") bytes (gitSafe ++ problems)
-        _ | kind `elem` ["scratch","build"] -> Row (label "private output") bytes (common ++ problems ++
+        _ | kind `elem` ["scratch","build"] -> Row (PrivateOutput index) bytes (common ++ problems ++
               require "output-only" (outsideCheckout path &&
                 any (\f -> matches f "path" path && matches f "outputsOnly" True) (probes req)))
           | otherwise -> Row (label "retained") bytes [keep]

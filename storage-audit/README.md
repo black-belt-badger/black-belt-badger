@@ -6,6 +6,7 @@ same rule to a feature, a review and a ten-minute experiment.
 
 Use [the launch and handoff command](HANDOFF.md) to create a v1 registration.
 After handoff, [verify integration and preview holds](PREVIEW.md) with `storage-preview`.
+The [confined removal checks](SCRATCH.md) run only in fresh disposable fixtures.
 Before an expensive stage, [check the workstation profile and budget](CAPACITY.md).
 The separate `storage-capacity` command coordinates concurrent starts.
 `storage-audit` remains a read-only comparison of supplied snapshots.

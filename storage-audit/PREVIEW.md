@@ -105,3 +105,5 @@ authenticate an old capture or protect against changes after a read. Reobserve
 the controller, allocations, evidence, activity, Git and GitHub before a
 separate decision. A new capture or changed observation needs fresh review.
 No preview is a removal grant.
+The [offline scratch suite](SCRATCH.md) tests revalidation and recovery on
+new fixtures with its own supervisor and an explicit synthetic decision.
