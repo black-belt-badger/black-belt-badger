@@ -1,7 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 module Storage.Run
   ( Book, Series(..), Snapshot(..), register, recover, launch, record, sample
-  , readBook, signal, registry, current, handed
+  , readBook, replay, signal, registry, current, handed
   ) where
 
 import Control.Monad (foldM, void, when)

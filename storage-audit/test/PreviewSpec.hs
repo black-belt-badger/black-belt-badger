@@ -38,6 +38,7 @@ spec = do
       holding req delivery reason = do
         let text = rendered req delivery
         noReady text
+        reviewableOutputs (ok (simulate req delivery)) `shouldBe` []
         text `shouldContain` reason
       local path value reason = holding (set path value sample) receipt reason
       run = ["runs","workflow_runs"]
@@ -76,6 +77,7 @@ spec = do
         _ -> expectationFailure "invalid policy"
     it "accepts a pinned squash and distinguishes the five owners" $ do
       let text = report original
+      reviewableOutputs original `shouldBe` [0]
       text `shouldContain` "Replay verified main"
       text `shouldContain` "private output [0] bytes=8192 review only"
       text `shouldContain` "local checkout [1] bytes=4096 review only"
@@ -176,6 +178,7 @@ spec = do
       generation (ok (check "offline" stale sample receipt)) `shouldBe` generation original
       let changed req delivery = do
             let text = report (ok (check "offline" stale req delivery))
+            reviewableOutputs (ok (check "offline" stale req delivery)) `shouldBe` []
             noReady text
             text `shouldContain` "generation-changed"
       changed (set ["inventory","roots","bytes"] (Number 999) sample) receipt
