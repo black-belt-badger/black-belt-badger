@@ -1,0 +1,14 @@
+Coverage as supplied
+Observed roots 3 bytes 1536
+Declared 1 512
+Shared 1 1024
+Disputed 0 0
+Unregistered 1 0
+Missing roots 1
+Runs 2 requiring attention 1
+Active 0 suspended 1 failed 0 explicit holds 1
+No cleanup performed
+Row Bytes Ownership Class Filesystem Activity
+1 1024 Shared packages fs1 suspended,held
+0 512 Declared build fs2 finished
+2 0 Unregistered unknown ? unknown

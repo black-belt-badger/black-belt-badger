@@ -92,3 +92,43 @@ The synthetic example has **1,536 reported bytes** across three roots. A
 suspended run and an experiment share 1,024 bytes. The experiment declares
 512 private bytes. One observed root has no registration and one declared
 evidence root has no observation. No cleanup took place.
+
+## Replay the example
+
+From the repository root with the pinned Stack project and GHC 9.10.3, run
+
+```sh
+stack --system-ghc --no-install-ghc --lock-file error-on-write test storage-audit
+bin="$(stack --system-ghc --no-install-ghc --lock-file error-on-write path --local-install-root)/bin/storage-audit"
+sample=storage-audit/example
+"$bin" --complete "$sample/register.json" "$sample/inventory.json"
+```
+
+Compare [the expected report](example/report.txt). The four ownership rows
+show the number of roots and their reported bytes. Detail follows in decreasing
+size order with ties in input order. Look up a row by its zero-based index
+in the private inventory. Filesystem labels are aliases within this report
+only. A question mark means unresolved. Mixed registered boundaries are
+disputed even when the collector returned just one outer root. A disputed
+row requires a check. Other rows list known activity or an unknown state.
+Run flags can overlap. A finished phase is silent about success.
+
+## Inspect an existing snapshot
+
+Supply two trusted local JSON files. Use an empty register for legacy history
+(`{"version":1,"runs":[]}`). Preserve collector exit status and diagnostics
+separately. Choose `--partial` whenever warnings, failure or unknown coverage
+accompany usable JSON. Choose `--complete` only for an intact scan of the
+intended scope. Embedded errors or unreadable parts always force partial
+coverage. Neither option authenticates the collector or guarantees a complete
+view of the machine. This reader compares snapshots supplied by the operator.
+It does not launch a collector, repair Git registrations or estimate savings.
+
+```sh
+"$bin" --summary --partial register.json inventory.json
+```
+
+Use `--summary` to omit the ranked rows. Review the aggregate before sharing.
+Exit 0 means the supplied comparison ran with no reported coverage gap.
+Exit 2 returns a partial report. Exit 1 indicates bad input, usage or I/O.
+Never interpret an exit status or a lack of matches as cleanup approval.
