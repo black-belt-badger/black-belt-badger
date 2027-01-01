@@ -1,0 +1,7 @@
+{
+  "run": "example-review-1",
+  "growth": {
+    "scratch": {"bytes": 700, "inodes": 2},
+    "runner": {"bytes": 100, "inodes": 1}
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "profile": "external-volume",
+  "slots": 3,
+  "volumes": {
+    "internal": {
+      "mount": "/",
+      "uuid": "sample-system",
+      "reserve": {"bytes": 1000, "inodes": 10}
+    },
+    "external": {
+      "mount": "/sample/disk",
+      "uuid": "sample-extra",
+      "reserve": {"bytes": 1000, "inodes": 10}
+    },
+    "temp": {
+      "mount": "/tmp",
+      "uuid": null,
+      "reserve": {"bytes": 100, "inodes": 2}
+    }
+  },
+  "roots": {
+    "repos": {"path": "/sample/projects/repos", "volume": "internal"},
+    "evidence": {"path": "/sample/projects/workspaces", "volume": "internal"},
+    "worktrees": {"path": "/sample/native/trees", "volume": "internal"},
+    "runner": {"path": "/sample/native/runner", "volume": "external"},
+    "scratch": {"path": "/sample/disk/private", "volume": "external"},
+    "tmp": {"path": "/tmp", "volume": "temp"}
+  }
+}
