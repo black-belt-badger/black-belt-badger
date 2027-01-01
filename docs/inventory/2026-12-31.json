@@ -10,7 +10,10 @@
     "configured": "Snapshot, local manifest or lock inputs to the default plan. Selection can change with flags, platform and compiler.",
     "observed_ci": "Linked push runs and jobs executed on the pinned source commit. A successful job covers its own inputs and checks.",
     "published": "Hackage index lookup at the baseline date, including the effective Cabal revision where available.",
-    "gaps": "Each gap code names an outstanding check and a recheck trigger in gap_triggers. Empty collections represent the scope observed in this snapshot."
+    "gaps": "Each gap code names an outstanding check and a recheck trigger in gap_triggers. Empty collections represent the scope observed in this snapshot.",
+    "generated_by_hpack": "Version in the linked Cabal file’s generator header. Applies to that descriptor.",
+    "hpack": "Per-repository version evidence. The cited scope distinguishes contributor instructions, workflow installation and executable version checks.",
+    "verification_dependency_inputs": "Pins for named verification paths, in addition to the default plan and shared tool locks. Archive alternatives are labelled separately. These records describe configured inputs."
   },
   "gap_triggers": {
     "resolved-plan": "Before claiming installed versions or flag selections, capture the solver plan or dependency receipt for that compiler and component.",
@@ -126,7 +129,8 @@
                   {"package": "vector", "constraint": "==0.13.*"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/alpaca-market-data-api/blob/b41300f1f93e426456b7d29c67c7af8a210d5fa2/examples/offline-consumer/package.yaml",
@@ -153,6 +157,12 @@
               "runner_label": "ubuntu-latest",
               "literal_tool_settings": {"ghc-version": ["9.10.3"], "cabal-version": ["3.16.1.0"], "stack-version": ["3.11.1"]}
             }
+          }
+        },
+        "hpack": {
+          "version": "0.39.6",
+          "evidence": {
+            "documents_stack_bundle": "https://github.com/black-belt-badger/alpaca-market-data-api/blob/b41300f1f93e426456b7d29c67c7af8a210d5fa2/README.md#L85-L86"
           }
         }
       },
@@ -315,7 +325,8 @@
                   {"package": "time", "constraint": "==1.12.*"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           }
         ],
         "workflows": {
@@ -325,6 +336,12 @@
               "runner_label": "ubuntu-22.04",
               "literal_tool_settings": {"ghc-version": ["9.10.3"], "cabal-version": ["3.16.1.0"], "stack-version": ["3.11.1"]}
             }
+          }
+        },
+        "hpack": {
+          "version": "0.39.6",
+          "evidence": {
+            "documents_stack_bundle": "https://github.com/black-belt-badger/alpaca-market-data-client/blob/183634bf9f2515ad0d6c3bdd6af8990fd24864ff/README.md#L17"
           }
         }
       },
@@ -370,6 +387,16 @@
           "transformers": {"version": "0.6.1.1", "source": "lts-24.67"},
           "websockets": {"version": "0.13.0.0", "source": "lts-24.67"},
           "zlib": {"version": "0.7.1.1", "source": "lts-24.67"}
+        },
+        "verification_dependency_inputs": {
+          "sibling_checkouts": {
+            "packages": {
+              "alpaca-market-data-api": {
+                "commit": "3c4325f99696ae156269bcf967aefa6b943fe0bf",
+                "source": "https://github.com/black-belt-badger/alpaca-market-data-client/blob/183634bf9f2515ad0d6c3bdd6af8990fd24864ff/.github/workflows/ci.yml#L28-L29"
+              }
+            }
+          }
         }
       },
       "observed_ci": [
@@ -497,7 +524,8 @@
                   {"package": "process", "constraint": "==1.6.*"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           }
         ],
         "workflows": {
@@ -507,6 +535,12 @@
               "runner_label": "ubuntu-24.04",
               "literal_tool_settings": {"ghc-version": ["9.10.3"], "cabal-version": ["3.16.1.0"]}
             }
+          }
+        },
+        "hpack": {
+          "version": "0.39.6",
+          "evidence": {
+            "documents_rebuild_toolchain": "https://github.com/black-belt-badger/alpaca-market-data-demo/blob/f6ecd7559478c07ddfa5358cff90a82ab16be6c7/CONTRIBUTING.md#L10-L14"
           }
         }
       },
@@ -532,6 +566,21 @@
           "process": {"version": "1.6.26.1", "source": "lts-24.67"},
           "text": {"version": "2.1.3", "source": "lts-24.67"},
           "time": {"version": "1.12.2", "source": "lts-24.67"}
+        },
+        "verification_dependency_inputs": {
+          "sibling_checkouts": {
+            "archive_rehearsal_pins": "https://github.com/black-belt-badger/alpaca-market-data-demo/blob/f6ecd7559478c07ddfa5358cff90a82ab16be6c7/ci/library-revisions#L1-L2",
+            "packages": {
+              "alpaca-market-data-api": {
+                "commit": "3c4325f99696ae156269bcf967aefa6b943fe0bf",
+                "source": "https://github.com/black-belt-badger/alpaca-market-data-demo/blob/f6ecd7559478c07ddfa5358cff90a82ab16be6c7/.github/workflows/ci.yml#L33-L34"
+              },
+              "alpaca-market-data-client": {
+                "commit": "6b2009e013fcd710ff7981549825d3d237bbfcbd",
+                "source": "https://github.com/black-belt-badger/alpaca-market-data-demo/blob/f6ecd7559478c07ddfa5358cff90a82ab16be6c7/.github/workflows/ci.yml#L39-L40"
+              }
+            }
+          }
         }
       },
       "observed_ci": [
@@ -647,7 +696,8 @@
                   {"package": "unix", "constraint": "==2.8.*"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/alpaca-trading-api/blob/edd6887a5afb33016678713372e2be4d5bf21612/examples/offline-consumer/offline-consumer.cabal",
@@ -664,7 +714,8 @@
                   {"package": "text", "constraint": "==2.1.*"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           }
         ],
         "workflows": {
@@ -673,6 +724,14 @@
               "runner_label": "ubuntu-22.04",
               "literal_tool_settings": {"ghc-version": ["9.10.3"], "cabal-version": ["3.16.1.0"], "stack-version": ["3.11.1"]}
             }
+          }
+        },
+        "hpack": {
+          "version": "0.39.6",
+          "evidence": {
+            "ci_installs_standalone": "https://github.com/black-belt-badger/alpaca-trading-api/blob/edd6887a5afb33016678713372e2be4d5bf21612/.github/workflows/ci.yml#L39",
+            "verifier_checks_stack_bundle": "https://github.com/black-belt-badger/alpaca-trading-api/blob/edd6887a5afb33016678713372e2be4d5bf21612/scripts/verify.sh#L24",
+            "verifier_checks_standalone": "https://github.com/black-belt-badger/alpaca-trading-api/blob/edd6887a5afb33016678713372e2be4d5bf21612/scripts/verify.sh#L26"
           }
         }
       },
@@ -852,7 +911,8 @@
                   {"package": "time", "constraint": "==1.12.*"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/alpaca-trading-client/blob/24cbb3bb24bf3d23a67b6f698438ad50f05e6d83/examples/offline-consumer/offline-consumer.cabal",
@@ -870,7 +930,8 @@
                   {"package": "text", "constraint": "==2.1.*"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           }
         ],
         "workflows": {
@@ -879,6 +940,12 @@
               "runner_label": "ubuntu-22.04",
               "literal_tool_settings": {"ghc-version": ["9.10.3"], "cabal-version": ["3.16.1.0"], "stack-version": ["3.11.1"]}
             }
+          }
+        },
+        "hpack": {
+          "version": "0.39.6",
+          "evidence": {
+            "ci_installs_standalone": "https://github.com/black-belt-badger/alpaca-trading-client/blob/24cbb3bb24bf3d23a67b6f698438ad50f05e6d83/.github/workflows/ci.yml#L46"
           }
         }
       },
@@ -948,6 +1015,17 @@
             "version": "2.6.5",
             "source": "stack.yaml.lock",
             "hackage": "tls-2.6.5@sha256:fd23529a17e6d7daf96c24cacad772b9f9f4d706b206d4968283480150a73b1a,6763"
+          }
+        },
+        "verification_dependency_inputs": {
+          "hackage_archives_for_offline_replay": {
+            "packages": {
+              "alpaca-trading-api": {
+                "version": "0.1.0.0",
+                "tarball_sha256": "f6054a1aacb9462ffc9592e3572ef75ae5f41638ddaa69f787c36f5126f8de8e",
+                "source": "https://github.com/black-belt-badger/alpaca-trading-client/blob/24cbb3bb24bf3d23a67b6f698438ad50f05e6d83/.github/workflows/ci.yml#L30-L32"
+              }
+            }
           }
         }
       },
@@ -1046,7 +1124,8 @@
                   {"package": "unix", "constraint": "==2.8.*"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/alpaca-trading-demo/blob/081a675b482e853c1a2a1ac7ec09a3a9206c725e/examples/offline-consumer/offline-consumer.cabal",
@@ -1064,7 +1143,8 @@
                   {"package": "text", "constraint": "==2.1.*"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           }
         ],
         "workflows": {
@@ -1073,6 +1153,13 @@
               "runner_label": "ubuntu-22.04",
               "literal_tool_settings": {"ghc-version": ["9.10.3"], "cabal-version": ["3.16.1.0"], "stack-version": ["3.11.1"]}
             }
+          }
+        },
+        "hpack": {
+          "version": "0.39.6",
+          "evidence": {
+            "ci_installs_standalone": "https://github.com/black-belt-badger/alpaca-trading-demo/blob/081a675b482e853c1a2a1ac7ec09a3a9206c725e/.github/workflows/ci.yml#L41",
+            "replay_checks_standalone": "https://github.com/black-belt-badger/alpaca-trading-demo/blob/081a675b482e853c1a2a1ac7ec09a3a9206c725e/scripts/replay.sh#L36"
           }
         }
       },
@@ -1094,6 +1181,22 @@
           "text": {"version": "2.1.3", "source": "lts-24.67"},
           "transformers": {"version": "0.6.1.1", "source": "lts-24.67"},
           "unix": {"version": "2.8.7.0", "source": "lts-24.67"}
+        },
+        "verification_dependency_inputs": {
+          "hackage_archives_for_offline_replay": {
+            "packages": {
+              "alpaca-trading-api": {
+                "version": "0.1.0.0",
+                "tarball_sha256": "f6054a1aacb9462ffc9592e3572ef75ae5f41638ddaa69f787c36f5126f8de8e",
+                "source": "https://github.com/black-belt-badger/alpaca-trading-demo/blob/081a675b482e853c1a2a1ac7ec09a3a9206c725e/.github/workflows/ci.yml#L27-L29"
+              },
+              "alpaca-trading-client": {
+                "version": "0.1.0.0",
+                "tarball_sha256": "d39e9545ed8c0d4dafeee15b6d392799847064718838509ee90f308785b8425d",
+                "source": "https://github.com/black-belt-badger/alpaca-trading-demo/blob/081a675b482e853c1a2a1ac7ec09a3a9206c725e/.github/workflows/ci.yml#L32-L34"
+              }
+            }
+          }
         }
       },
       "observed_ci": [
@@ -1616,7 +1719,8 @@
                   {"package": "bytestring", "constraint": ""}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/haskell-verification-tools/blob/f81c1c489d1acadd9639faedfbecd6458b52d49e/archive-read-check/archive-read-check.cabal",
@@ -1637,7 +1741,8 @@
                   {"package": "unix", "constraint": ""}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/haskell-verification-tools/blob/f81c1c489d1acadd9639faedfbecd6458b52d49e/cabal-origin/cabal-origin.cabal",
@@ -1670,7 +1775,8 @@
                   {"package": "unix", "constraint": ""}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/haskell-verification-tools/blob/f81c1c489d1acadd9639faedfbecd6458b52d49e/checks/archive-inventory/inventory-replay.cabal",
@@ -1829,7 +1935,8 @@
                   {"package": "zlib", "constraint": ""}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/haskell-verification-tools/blob/f81c1c489d1acadd9639faedfbecd6458b52d49e/interactive-process/interactive-process.cabal",
@@ -1858,7 +1965,8 @@
                   {"package": "unix", "constraint": ""}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/haskell-verification-tools/blob/f81c1c489d1acadd9639faedfbecd6458b52d49e/python-guard/python-guard.cabal",
@@ -1895,7 +2003,8 @@
                   {"package": "zlib", "constraint": ""}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/haskell-verification-tools/blob/f81c1c489d1acadd9639faedfbecd6458b52d49e/quint-tlc/quint-tlc.cabal",
@@ -1942,7 +2051,8 @@
                   {"package": "unix", "constraint": ""}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/haskell-verification-tools/blob/f81c1c489d1acadd9639faedfbecd6458b52d49e/rollout-summary/rollout-summary.cabal",
@@ -1971,7 +2081,8 @@
                   {"package": "text", "constraint": ""}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/haskell-verification-tools/blob/f81c1c489d1acadd9639faedfbecd6458b52d49e/source-archive/source-archive.cabal",
@@ -1991,7 +2102,8 @@
                   {"package": "zlib", "constraint": ""}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           }
         ],
         "workflows": {
@@ -2152,7 +2264,8 @@
                   {"package": "text", "constraint": "==2.*"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/hekate/blob/7c87213ca98bdcd954f3eb841d6be8988ddbc480/packages/hekate-client/hekate-client.cabal",
@@ -2172,7 +2285,8 @@
                   {"package": "text", "constraint": "==2.*"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/hekate/blob/7c87213ca98bdcd954f3eb841d6be8988ddbc480/packages/hekate-server/hekate-server.cabal",
@@ -2191,7 +2305,8 @@
                   {"package": "text", "constraint": "==2.*"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/hekate/blob/7c87213ca98bdcd954f3eb841d6be8988ddbc480/packages/hekate-shared/hekate-shared.cabal",
@@ -2211,7 +2326,8 @@
                   {"package": "text", "constraint": "==2.*"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/hekate/blob/7c87213ca98bdcd954f3eb841d6be8988ddbc480/packaging/haskell/cancel-metadata/hekate-cancel-metadata.cabal",
@@ -2395,7 +2511,8 @@
                   {"package": "warp", "constraint": ">=3.3 && <4"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           }
         ],
         "workflows": {
@@ -2403,6 +2520,12 @@
         },
         "javascript_packages": {
           "https://github.com/black-belt-badger/hekate/blob/7c87213ca98bdcd954f3eb841d6be8988ddbc480/tools/verification/quint/package.json": {"dependencies": {"@informalsystems/quint": "0.35.1"}}
+        },
+        "hpack": {
+          "version": "0.39.6",
+          "evidence": {
+            "bootstrap_checks_stack_bundle": "https://github.com/black-belt-badger/hekate/blob/7c87213ca98bdcd954f3eb841d6be8988ddbc480/tools/verification/bootstrap.sh#L41"
+          }
         }
       },
       "configured": {
@@ -2627,7 +2750,8 @@
                   {"package": "text", "constraint": ">=2.1 && <3"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/ollama-api/blob/4ec372b216814fc8031da664f42c991627bbb2e2/tools/framing/ollama-framing-check.cabal",
@@ -2645,7 +2769,8 @@
                   {"package": "quint-tlc", "constraint": ""}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/ollama-api/blob/4ec372b216814fc8031da664f42c991627bbb2e2/tools/ollama-api-tools.cabal",
@@ -2681,7 +2806,8 @@
                   {"package": "unix", "constraint": ""}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           }
         ],
         "workflows": {
@@ -2705,6 +2831,12 @@
               "runner_label": "ubuntu-24.04",
               "literal_tool_settings": {"ghc-version": ["9.10.3"], "stack-version": ["3.11.1"]}
             }
+          }
+        },
+        "hpack": {
+          "version": "0.39.6",
+          "evidence": {
+            "documents_stack_bundle": "https://github.com/black-belt-badger/ollama-api/blob/4ec372b216814fc8031da664f42c991627bbb2e2/CONTRIBUTING.md#L235-L238"
           }
         }
       },
@@ -2997,7 +3129,8 @@
               "test-suite replay-routes": {
                 "build-depends": [{"package": "base", "constraint": "==4.20.*"}, {"package": "tui-mockup-kit", "constraint": "==0.1.3.0"}]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           }
         ],
         "workflows": {
@@ -3119,7 +3252,8 @@
                   {"package": "process", "constraint": ">=1.6.23 && <1.7"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/ollama-client/blob/70c5df988f7b086580b3d67962ba77383c051d24/ollama-client.cabal",
@@ -3215,7 +3349,8 @@
                   {"package": "autodocodec-schema", "constraint": "==0.2.0.1"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/ollama-client/blob/70c5df988f7b086580b3d67962ba77383c051d24/tools/ollama-client-tools.cabal",
@@ -3250,7 +3385,8 @@
                   {"package": "unix", "constraint": ""}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/ollama-client/blob/70c5df988f7b086580b3d67962ba77383c051d24/tools/stream/ollama-stream-check.cabal",
@@ -3267,7 +3403,8 @@
                   {"package": "quint-tlc", "constraint": ""}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           }
         ],
         "workflows": {
@@ -3287,6 +3424,13 @@
               "runner_label": "ubuntu-24.04",
               "literal_tool_settings": {"ghc-version": ["9.10.3"], "stack-version": ["3.11.1"]}
             }
+          }
+        },
+        "hpack": {
+          "version": "0.39.6",
+          "evidence": {
+            "ci_installs_standalone": "https://github.com/black-belt-badger/ollama-client/blob/70c5df988f7b086580b3d67962ba77383c051d24/.github/workflows/ci.yml#L89-L95",
+            "verifier_checks_standalone": "https://github.com/black-belt-badger/ollama-client/blob/70c5df988f7b086580b3d67962ba77383c051d24/tools/verify-release#L10-L12"
           }
         }
       },
@@ -3466,6 +3610,18 @@
           "validity-containers": {"version": "0.5.0.5", "source": "lts-24.67"},
           "validity-text": {"version": "0.3.1.3", "source": "lts-24.67"},
           "zlib": {"version": "0.7.1.1", "source": "lts-24.67"}
+        },
+        "verification_dependency_inputs": {
+          "grammar_probe": {
+            "workflow": "https://github.com/black-belt-badger/ollama-client/blob/70c5df988f7b086580b3d67962ba77383c051d24/.github/workflows/ci.yml#L107",
+            "packages": {
+              "ggml-org/llama.cpp": {
+                "commit": "52f6e0247a5a7b0aecaa8e70ac128f6942899c4c",
+                "tarball_sha256": "391aef0bfe3811e44c3958c9736cbcdf20c5892074e4d38a19c4636a9afac3b2",
+                "source": "https://github.com/black-belt-badger/ollama-client/blob/70c5df988f7b086580b3d67962ba77383c051d24/tools/build-grammar-probe#L6-L18"
+              }
+            }
+          }
         }
       },
       "observed_ci": [
@@ -3687,7 +3843,8 @@
                   {"package": "text", "constraint": "==2.1.*"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           }
         ],
         "workflows": {
@@ -3703,6 +3860,13 @@
               "runner_label": "ubuntu-24.04",
               "literal_tool_settings": {"ghc-version": ["9.10.3"], "cabal-version": ["3.16.1.0"], "stack-version": ["3.11.1"]}
             }
+          }
+        },
+        "hpack": {
+          "version": "0.39.6",
+          "evidence": {
+            "ci_installs_standalone": "https://github.com/black-belt-badger/ollama-demo/blob/8e1c22569f0319f4a19ff5536d8cd230ffa7c1d9/.github/workflows/ci.yml#L65-L71",
+            "verifier_checks_standalone": "https://github.com/black-belt-badger/ollama-demo/blob/8e1c22569f0319f4a19ff5536d8cd230ffa7c1d9/ci/verify.sh#L148-L151"
           }
         }
       },
@@ -3799,6 +3963,40 @@
           "text": {"version": "2.1.3", "source": "lts-24.67"},
           "transformers": {"version": "0.6.1.1", "source": "lts-24.67"},
           "unix": {"version": "2.8.7.0", "source": "lts-24.67"}
+        },
+        "verification_dependency_inputs": {
+          "archive_provenance": {
+            "index_state": "2026-12-23T16:31:37Z",
+            "source": "https://github.com/black-belt-badger/ollama-demo/blob/8e1c22569f0319f4a19ff5536d8cd230ffa7c1d9/ci/archive-inputs.json#L2-L29",
+            "packages": {
+              "ollama-api": {
+                "version": "0.1.3.0",
+                "release": {
+                  "revision": 0,
+                  "sha256": "82e4d4c321d8182dc9939a942cbc789d85537b2bc19a8bd97284ede10ac62ac4",
+                  "cabal_sha256": "5a446f9d94931a4de334c82f3771fa5bbea5b226f4284087f653a8dfbe420f6d"
+                },
+                "candidate": {
+                  "commit": "6fc7bf34e9cbd6cfb976dc8347d0263f0c2aa8ab",
+                  "sha256": "de18e30528b27f40c7040d268ad8aaa222453afea787b7f3ab7cdcc630fdcbc5",
+                  "cabal_sha256": "70da8e27dc5cfc190e843f90765fde42d04244a7a827b6e392d54f5a9fffde98"
+                }
+              },
+              "ollama-client": {
+                "version": "0.1.0.0",
+                "release": {
+                  "revision": 0,
+                  "sha256": "edac0535f44b612b598120916f911c9de9d4bbbf6c1ad810a0856437e94272dd",
+                  "cabal_sha256": "a5071759e9afd8b53cb4ef202fe252e09974fb8fd7c5844d0a97f0d15fa5395a"
+                },
+                "candidate": {
+                  "commit": "edf35c73d59232813821890eae23d906d016bf3e",
+                  "sha256": "c2cadd32d42b90e20355ebc466852990d4e924bd294b2823c70d4ba863e97e52",
+                  "cabal_sha256": "557f60d2d3971757f188698f8ffe91859b1f207c8322f4b799ee344b68bd3017"
+                }
+              }
+            }
+          }
         }
       },
       "observed_ci": [
@@ -4271,7 +4469,8 @@
                   {"package": "text", "constraint": "==2.1.*"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           }
         ],
         "workflows": {
@@ -4392,7 +4591,8 @@
                   {"package": "websockets", "constraint": "==0.13.*"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           }
         ],
         "workflows": {
@@ -4541,7 +4741,8 @@
                   {"package": "websockets", "constraint": "==0.13.*"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           }
         ],
         "workflows": {
@@ -4652,7 +4853,8 @@
                   {"package": "text", "constraint": ""}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/sec-edgar-api/blob/76278ed9499923e62396e8683f8d34b92a026f10/examples/edgar-data.cabal",
@@ -4717,7 +4919,8 @@
                   {"package": "time", "constraint": ">=1.12 && <1.16"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           }
         ],
         "workflows": {
@@ -4731,6 +4934,12 @@
               "literal_tool_settings": {"ghc-version": ["9.10.3"], "cabal-version": ["3.16.1.0"], "stack-version": ["3.11.1"]},
               "compiler_matrix": ["9.2.8", "9.4.8", "9.6.7", "9.8.4", "9.10.3", "9.12.4", "9.12.5"]
             }
+          }
+        },
+        "hpack": {
+          "version": "0.39.6",
+          "evidence": {
+            "verifier_checks_stack_bundle": "https://github.com/black-belt-badger/sec-edgar-api/blob/76278ed9499923e62396e8683f8d34b92a026f10/ci/Verify.hs#L30-L31"
           }
         }
       },
@@ -5031,7 +5240,8 @@
                   {"package": "tui-mockup-kit", "constraint": "==0.1.3.0"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           }
         ],
         "workflows": {
@@ -5146,7 +5356,8 @@
                   {"package": "quint-tlc", "constraint": ""}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/sec-edgar-client/blob/b89acb9f243058be712ec37ee357e7f369fb166a/examples/downstream/filing-replay.cabal",
@@ -5228,7 +5439,8 @@
                   {"package": "tls", "constraint": ">=2.4 && <2.8"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           }
         ],
         "workflows": {
@@ -5242,6 +5454,12 @@
               "literal_tool_settings": {"ghc-version": ["9.10.3"], "cabal-version": ["3.16.1.0"], "stack-version": ["3.11.1"]},
               "compiler_matrix": ["9.2.8", "9.4.8", "9.6.7", "9.8.4", "9.10.3", "9.12.4", "9.12.5"]
             }
+          }
+        },
+        "hpack": {
+          "version": "0.39.6",
+          "evidence": {
+            "verifier_checks_stack_bundle": "https://github.com/black-belt-badger/sec-edgar-client/blob/b89acb9f243058be712ec37ee357e7f369fb166a/ci/Verify.hs#L36-L37"
           }
         }
       },
@@ -5438,6 +5656,21 @@
             "hackage": "tls-2.6.5@sha256:fd23529a17e6d7daf96c24cacad772b9f9f4d706b206d4968283480150a73b1a,6763"
           },
           "zlib": {"version": "0.7.1.1", "source": "lts-24.67"}
+        },
+        "verification_dependency_inputs": {
+          "historical_git_consumer": {
+            "verifier": "https://github.com/black-belt-badger/sec-edgar-client/blob/b89acb9f243058be712ec37ee357e7f369fb166a/ci/check-liquid#L33-L46",
+            "packages": {
+              "sec-edgar-api": {
+                "commit": "8add567aad7d500335524f9a0f35ea761e9e9bc7",
+                "source": "https://github.com/black-belt-badger/sec-edgar-client/blob/b89acb9f243058be712ec37ee357e7f369fb166a/examples/downstream/cabal.project.git#L5-L6"
+              },
+              "sec-edgar-client": {
+                "commit": "58b354eee58c0c5c11260df798d261ce42b13418",
+                "source": "https://github.com/black-belt-badger/sec-edgar-client/blob/b89acb9f243058be712ec37ee357e7f369fb166a/examples/downstream/cabal.project.git#L10-L11"
+              }
+            }
+          }
         }
       },
       "observed_ci": [
@@ -5631,7 +5864,8 @@
                   {"package": "text", "constraint": "==2.1.*"}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           }
         ],
         "workflows": {
@@ -5645,6 +5879,12 @@
               "runner_label": "ubuntu-24.04",
               "literal_tool_settings": {"ghc-version": ["9.10.3"], "cabal-version": ["3.16.1.0"], "stack-version": ["3.11.1"]}
             }
+          }
+        },
+        "hpack": {
+          "version": "0.39.6",
+          "evidence": {
+            "documents_stack_bundle": "https://github.com/black-belt-badger/sec-edgar-demo/blob/dd79ec2b0834c9aed40682c50eeb094bfea02c98/CONTRIBUTING.md#L9"
           }
         }
       },
@@ -5750,6 +5990,30 @@
           "unix": {"version": "2.8.7.0", "source": "lts-24.67"},
           "vector": {"version": "0.13.2.0", "source": "lts-24.67"},
           "vty": {"version": "6.4", "source": "lts-24.67"}
+        },
+        "verification_dependency_inputs": {
+          "installed_archive_rehearsal": {
+            "index_state": "2026-12-30T20:45:55Z",
+            "index_state_source": "https://github.com/black-belt-badger/sec-edgar-demo/blob/dd79ec2b0834c9aed40682c50eeb094bfea02c98/ci/VerifyInstall.hs#L41-L42",
+            "packages": {
+              "sec-edgar-api": {
+                "version": "0.1.3.0",
+                "revision": 0,
+                "tarball_sha256": "9172111b064d5c3c762634e81c3ddc06e2256e19f08bc7ac5cfc6b5515eb9a82",
+                "cabal_sha256": "f65f88349bc7a2f006f07ff681bc24d4bab33d33086d3d25cf5d5ae58db6953e",
+                "source": "https://github.com/black-belt-badger/sec-edgar-demo/blob/dd79ec2b0834c9aed40682c50eeb094bfea02c98/ci/VerifyInstall.hs#L64-L65",
+                "descriptor_source": "https://github.com/black-belt-badger/sec-edgar-demo/blob/dd79ec2b0834c9aed40682c50eeb094bfea02c98/stack.yaml.lock#L8-L13"
+              },
+              "sec-edgar-client": {
+                "version": "0.1.3.0",
+                "revision": 0,
+                "tarball_sha256": "91575975116c94880572a82ab9cc03131cf081ea0981c133db71397dc0624ea5",
+                "cabal_sha256": "e992b3d81964a436f91d8b42432d81aa86b577d0cc66b88534caf614e9295828",
+                "source": "https://github.com/black-belt-badger/sec-edgar-demo/blob/dd79ec2b0834c9aed40682c50eeb094bfea02c98/ci/VerifyInstall.hs#L66-L67",
+                "descriptor_source": "https://github.com/black-belt-badger/sec-edgar-demo/blob/dd79ec2b0834c9aed40682c50eeb094bfea02c98/stack.yaml.lock#L15-L20"
+              }
+            }
+          }
         }
       },
       "observed_ci": [
@@ -5961,7 +6225,8 @@
                   {"package": "synaphe", "constraint": ""}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/synaphe/blob/e573350d52ee4a36cca073205739bd1d38802bf7/synaphe.cabal",
@@ -5996,7 +6261,8 @@
                   {"package": "synaphe", "constraint": ""}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/synaphe/blob/e573350d52ee4a36cca073205739bd1d38802bf7/verification/external-driver/synaphe-driver-test.cabal",
@@ -6026,6 +6292,12 @@
         },
         "javascript_packages": {
           "https://github.com/black-belt-badger/synaphe/blob/e573350d52ee4a36cca073205739bd1d38802bf7/verification/quint/package.json": {"devDependencies": {"@informalsystems/quint": "0.35.1"}}
+        },
+        "hpack": {
+          "version": "0.39.6",
+          "evidence": {
+            "documents_research_replay_toolchain": "https://github.com/black-belt-badger/synaphe/blob/e573350d52ee4a36cca073205739bd1d38802bf7/research/README.md#L36-L37"
+          }
         }
       },
       "configured": {
@@ -6058,6 +6330,17 @@
         },
         "javascript_locked_versions": {
           "https://github.com/black-belt-badger/synaphe/blob/e573350d52ee4a36cca073205739bd1d38802bf7/verification/quint/package-lock.json": {"@informalsystems/quint": "0.35.1"}
+        },
+        "verification_dependency_inputs": {
+          "sqlite_binding_check": {
+            "workflow": "https://github.com/black-belt-badger/synaphe/blob/e573350d52ee4a36cca073205739bd1d38802bf7/.github/workflows/ci.yml#L32",
+            "packages": {
+              "synaphe-persistence": {
+                "commit": "6a59c821349158fc8cab7ea7929e159c60883bc0",
+                "source": "https://github.com/black-belt-badger/synaphe/blob/e573350d52ee4a36cca073205739bd1d38802bf7/verification/binding/check.sh#L8-L15"
+              }
+            }
+          }
         }
       },
       "observed_ci": [
@@ -6148,7 +6431,8 @@
                   {"package": "text", "constraint": ""}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           },
           {
             "source": "https://github.com/black-belt-badger/synaphe-ai/blob/8cf753f48fc09aaf2065e084b753a9343669142e/synaphe-ai.cabal",
@@ -6182,7 +6466,8 @@
                   {"package": "synaphe-ai", "constraint": ""}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           }
         ],
         "workflows": {
@@ -6238,6 +6523,25 @@
           "synaphe-ai": {"version": "0.1.0.0", "source": "local synaphe-ai.cabal"},
           "temporary": {"version": "1.3", "source": "lts-24.67"},
           "text": {"version": "2.1.3", "source": "lts-24.67"}
+        },
+        "verification_dependency_inputs": {
+          "ollama_review": {
+            "workflow": "https://github.com/black-belt-badger/synaphe-ai/blob/8cf753f48fc09aaf2065e084b753a9343669142e/.github/workflows/ci.yml#L22-L36",
+            "packages": {
+              "ollama-client": {
+                "commit": "5ae4cdf13c9db6b8bcf633b700b58c2f6c2d4728",
+                "source": "https://github.com/black-belt-badger/synaphe-ai/blob/8cf753f48fc09aaf2065e084b753a9343669142e/ollama/stack.yaml#L23-L24"
+              },
+              "ollama-api": {
+                "commit": "fb718dbacd25f9a1ae3507c7bc15da5aafd61962",
+                "source": "https://github.com/black-belt-badger/synaphe-ai/blob/8cf753f48fc09aaf2065e084b753a9343669142e/ollama/stack.yaml#L25-L26"
+              },
+              "synaphe": {
+                "commit": "bd9b4c8d0d788eae91d0a974f216bed00d169d89",
+                "source": "https://github.com/black-belt-badger/synaphe-ai/blob/8cf753f48fc09aaf2065e084b753a9343669142e/ollama/stack.yaml#L27-L28"
+              }
+            }
+          }
         }
       },
       "observed_ci": [
@@ -6311,7 +6615,8 @@
                   {"package": "temporary", "constraint": ""}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           }
         ],
         "workflows": {
@@ -6440,7 +6745,8 @@
                   {"package": "synaphe-persistence", "constraint": ""}
                 ]
               }
-            }
+            },
+            "generated_by_hpack": "0.39.6"
           }
         ],
         "workflows": {
