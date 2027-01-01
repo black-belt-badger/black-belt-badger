@@ -1,0 +1,111 @@
+{
+  "observedAt": "2026-01-02T00:10:00Z",
+  "before": {
+    "ref": "refs/heads/main",
+    "object": {
+      "type": "commit",
+      "sha": "3333333333333333333333333333333333333333"
+    }
+  },
+  "pull": {
+    "number": 8,
+    "merged": true,
+    "merged_at": "2026-01-02T00:00:00Z",
+    "merge_commit_sha": "3333333333333333333333333333333333333333",
+    "base": {
+      "ref": "main",
+      "sha": "1111111111111111111111111111111111111111",
+      "repo": {
+        "id": 123,
+        "full_name": "example/project",
+        "default_branch": "main"
+      }
+    },
+    "head": {
+      "ref": "example-7",
+      "sha": "2222222222222222222222222222222222222222",
+      "repo": {
+        "id": 123,
+        "full_name": "example/project",
+        "default_branch": "main"
+      }
+    }
+  },
+  "commit": {
+    "sha": "3333333333333333333333333333333333333333",
+    "tree": {
+      "sha": "4444444444444444444444444444444444444444"
+    },
+    "parents": [
+      {
+        "sha": "1111111111111111111111111111111111111111"
+      }
+    ]
+  },
+  "runs": {
+    "total_count": 1,
+    "workflow_runs": [
+      {
+        "id": 80,
+        "workflow_id": 73,
+        "path": ".github/workflows/check.yml",
+        "name": "Verify",
+        "event": "push",
+        "head_branch": "main",
+        "head_sha": "3333333333333333333333333333333333333333",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "repository": {
+          "id": 123
+        },
+        "head_repository": {
+          "id": 123
+        },
+        "run_started_at": "2026-01-02T00:00:01Z",
+        "updated_at": "2026-01-02T00:05:00Z"
+      }
+    ]
+  },
+  "jobs": [
+    {
+      "total_count": 2,
+      "jobs": [
+        {
+          "name": "build",
+          "id": 90,
+          "run_id": 80,
+          "head_sha": "3333333333333333333333333333333333333333",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "name": "test",
+          "id": 91,
+          "run_id": 80,
+          "head_sha": "3333333333333333333333333333333333333333",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1
+        }
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "name": "example-7",
+      "protected": false,
+      "commit": {
+        "sha": "2222222222222222222222222222222222222222"
+      }
+    }
+  ],
+  "after": {
+    "ref": "refs/heads/main",
+    "object": {
+      "type": "commit",
+      "sha": "3333333333333333333333333333333333333333"
+    }
+  }
+}

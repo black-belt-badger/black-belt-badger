@@ -13,15 +13,15 @@ common settings
 library
   import: settings
   hs-source-dirs: src
-  exposed-modules: Audit, Snapshot
-  build-depends: containers
+  exposed-modules: Audit, Snapshot, Collector
+  build-depends: containers, async, process, unix
 
 executable board-audit
   import: settings
   hs-source-dirs: app
   main-is: Main.hs
   ghc-options: -threaded
-  other-modules: GitHub, Collector
+  other-modules: GitHub
   build-depends: board-audit, async, filepath, process, text, unix
 
 test-suite audit-tests

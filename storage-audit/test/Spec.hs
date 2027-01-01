@@ -4,6 +4,7 @@ module Main (main) where
 import qualified Data.ByteString.Char8 as B
 import Data.List (isInfixOf)
 import qualified CapacitySpec
+import qualified PreviewSpec
 import qualified RunSpec
 import Storage.Audit (Report(..), audit)
 import Test.Hspec
@@ -27,6 +28,7 @@ main = do
       badRegister input = audit False input inv `shouldBe` Left "invalid register"
   hspec $ do
     CapacitySpec.spec
+    PreviewSpec.spec
     RunSpec.spec
     describe "reconciliation" $ do
       it "matches the ranked example, counting the shared store once" $

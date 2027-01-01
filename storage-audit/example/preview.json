@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "capture": "capture-7",
+  "part": "successor",
+  "expectedDigest": "5555555555555555555555555555555555555555555555555555555555555555",
+  "policy": {
+    "plan": {
+      "repository": "example/project",
+      "issue": 7,
+      "pr": 8,
+      "branch": "example-7",
+      "target": "main",
+      "base": "1111111111111111111111111111111111111111",
+      "head": "2222222222222222222222222222222222222222",
+      "method": "squash",
+      "tree": "4444444444444444444444444444444444444444",
+      "checks": [
+        {
+          "name": "CI",
+          "event": "push",
+          "level": "observed"
+        }
+      ]
+    },
+    "repositoryId": 123,
+    "landed": "3333333333333333333333333333333333333333",
+    "required": [
+      {
+        "id": 73,
+        "path": ".github/workflows/check.yml",
+        "name": "Verify",
+        "jobs": [
+          "build",
+          "test"
+        ]
+      }
+    ]
+  },
+  "register": {
+    "version": 1,
+    "runs": [
+      {
+        "id": "successor",
+        "previousParts": [
+          "job"
+        ],
+        "state": "finished",
+        "owner": "example-agent",
+        "work": {
+          "issue": "example/project#7"
+        },
+        "revision": "1111111111111111111111111111111111111111",
+        "branch": "example-7",
+        "checkout": "/sample/checkout",
+        "hold": null,
+        "resources": [
+          {
+            "path": "/sample/output",
+            "class": "build",
+            "filesystem": "uuid:sample",
+            "shared": false
+          },
+          {
+            "path": "/sample/checkout",
+            "class": "git",
+            "filesystem": "uuid:sample",
+            "shared": false
+          },
+          {
+            "path": "/sample/review",
+            "class": "evidence",
+            "filesystem": "uuid:sample",
+            "shared": false
+          }
+        ]
+      }
+    ]
+  },
+  "native": {
+    "capture": "capture-7",
+    "run": "job",
+    "part": "successor",
+    "parts": [
+      "job",
+      "successor"
+    ],
+    "owner": "example-agent",
+    "work": {
+      "issue": "example/project#7"
+    },
+    "repository": "example/project",
+    "branch": "example-7",
+    "state": "finished",
+    "delivery": {
+      "pr": "example/project#8",
+      "revision": "2222222222222222222222222222222222222222"
+    },
+    "hold": null,
+    "complete": true,
+    "readersComplete": true,
+    "mountsComplete": true,
+    "usersComplete": true,
+    "evidence": "/sample/review",
+    "observedDigest": "5555555555555555555555555555555555555555555555555555555555555555"
+  },
+  "inventory": {
+    "capture": "capture-7",
+    "mode": "audit",
+    "planned_bytes": 0,
+    "removed_bytes": 0,
+    "runs": [
+      {
+        "id": "job",
+        "phase": "finished"
+      },
+      {
+        "id": "successor",
+        "phase": "finished"
+      }
+    ],
+    "roots": [
+      {
+        "path": "/sample/output",
+        "kind": "build",
+        "bytes": 8192,
+        "owners": [
+          "job"
+        ]
+      },
+      {
+        "path": "/sample/checkout",
+        "kind": "git",
+        "bytes": 4096,
+        "owners": [
+          "job"
+        ]
+      },
+      {
+        "path": "/sample/review",
+        "kind": "evidence",
+        "bytes": 128,
+        "owners": [
+          "job"
+        ]
+      }
+    ],
+    "errors": [],
+    "unreadable_parts": []
+  },
+  "probes": [
+    {
+      "capture": "capture-7",
+      "path": "/sample/output",
+      "filesystem": "uuid:sample",
+      "mounted": true,
+      "sameRoot": true,
+      "readers": 0,
+      "otherUsers": 0,
+      "locked": false,
+      "leased": false,
+      "exclusive": true,
+      "complete": true,
+      "outputsOnly": true,
+      "managed": false
+    },
+    {
+      "capture": "capture-7",
+      "path": "/sample/checkout",
+      "filesystem": "uuid:sample",
+      "mounted": true,
+      "sameRoot": true,
+      "readers": 0,
+      "otherUsers": 0,
+      "locked": false,
+      "leased": false,
+      "exclusive": true,
+      "complete": true,
+      "outputsOnly": false,
+      "managed": false
+    },
+    {
+      "capture": "capture-7",
+      "path": "/sample/review",
+      "filesystem": "uuid:sample",
+      "mounted": true,
+      "sameRoot": true,
+      "readers": 0,
+      "otherUsers": 0,
+      "locked": false,
+      "leased": false,
+      "exclusive": true,
+      "complete": true,
+      "outputsOnly": false,
+      "managed": false
+    }
+  ],
+  "git": {
+    "capture": "capture-7",
+    "complete": true,
+    "allVolumesPresent": true,
+    "repository": "example/project",
+    "checkout": "/sample/checkout",
+    "branch": "example-7",
+    "head": "2222222222222222222222222222222222222222",
+    "localTip": "2222222222222222222222222222222222222222",
+    "dirty": false,
+    "untracked": false,
+    "ignored": false,
+    "submodulesClean": true,
+    "registered": true,
+    "prunable": false,
+    "locked": false,
+    "managed": false,
+    "protected": false,
+    "release": false,
+    "default": false,
+    "stacked": false,
+    "shared": false,
+    "unpushed": false,
+    "active": false,
+    "otherUsers": 0,
+    "checkedOut": true,
+    "remoteUsers": 0,
+    "remoteProtected": false
+  }
+}

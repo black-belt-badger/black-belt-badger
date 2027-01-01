@@ -41,3 +41,19 @@ test "$(jq -r .signal <<<"$message")" = stopped
 if "$run" signal <<<'{"run":"r","part":"p","signal":"remove"}' >/dev/null 2>&1; then exit 1; fi
 if XDG_STATE_HOME=/dev/null "$run" start "$sample/launch.json" >/dev/null 2>&1; then exit 1; fi
 if "$run" --apply "$sample/launch.json" >/dev/null 2>&1; then exit 1; fi
+
+# No Git, gh or filesystem probes are needed to replay a private capture.
+preview="$(dirname "$bin")/storage-preview"
+request="$sample/preview.json"
+delivery="$sample/delivery.json"
+output=$(PATH="" "$preview" offline "$request" "$delivery")
+grep -Fx 'Replay verified main' <<<"$output"
+grep -Fx 'private output [0] bytes=8192 review only' <<<"$output"
+stamp=$(awk '/^Generation / {print $2}' <<<"$output")
+test "$(PATH="" "$preview" --expect "$stamp" offline "$request" "$delivery")" = "$output"
+# Like workflow-replay, exit zero means the report was produced, even on pending CI.
+pending=$(PATH="" "$preview" offline "$request" <(jq '.runs={total_count:0,workflow_runs:[]} | .jobs=[]' "$delivery"))
+grep -Fx 'Replay integrated, push CI pending' <<<"$pending"
+if grep -Fq 'review only' <<<"$pending"; then exit 1; fi
+if "$preview" --apply "$request" >/dev/null 2>&1; then exit 1; fi
+if "$preview" offline "$request" "$delivery" >/dev/full 2>/dev/null; then exit 1; fi

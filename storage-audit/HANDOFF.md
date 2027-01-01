@@ -74,6 +74,8 @@ admission for extra work. A stale, broken, reused or overlapping part ID
 blocks the transition. A missing end event leaves the registered owner in
 charge. Run `storage-run recover` to list unresolved parts and holds privately.
 `storage-run register` exports the v1 view for `storage-audit`. Both are read-only.
+Use that export and an independent [hold preview](PREVIEW.md) before considering
+a separate decision on finished resources.
 
 Hooks can only pipe one JSON notice to `storage-run signal` and close stdin.
 For example, `{"run":"job","part":"successor","signal":"stopped"}`. The filter
