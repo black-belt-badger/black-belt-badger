@@ -1,0 +1,9 @@
+{
+  "mode": "audit", "runs": [{"id": "review", "phase": "suspended"}],
+  "roots": [
+    {"path": "/sample/build", "bytes": 512, "owners": [], "kind": "unassigned"},
+    {"path": "/sample/packages", "bytes": 1024, "owners": ["previous-review", "trial"], "kind": "run scratch"},
+    {"path": "/sample/other", "bytes": 0, "owners": [], "kind": "unassigned"}
+  ],
+  "unreadable_parts": [], "errors": [], "planned_bytes": 0, "removed_bytes": 0
+}

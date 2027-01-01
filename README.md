@@ -10,6 +10,8 @@ Use the [maintainer, delegation and review policy](docs/maintainer-policy.md) to
 
 [Audit project cards](board-audit/README.md) against repository issues. Start with the synthetic offline example. The command can preview status changes and has no write mode.
 
+[Account for run storage](storage-audit/README.md) before writing large files. Record ownership, retain review evidence and report unassigned space without deleting anything.
+
 [Check the Counter model](counter/README.md) with `./counter/verify.sh` to exercise the public Quint runner from a separate Stack project.
 
 [Replay the joint archive consumer](checks/joint/README.md) to verify which Ollama and SEC/EDGAR archives an installed caller actually used.

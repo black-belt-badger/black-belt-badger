@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "runs": [
+    {
+      "id": "review", "owner": "example-reviewer",
+      "work": {"issue": "example/project#7"},
+      "revision": "1111111111111111111111111111111111111111",
+      "branch": "example-7", "checkout": "/sample/review",
+      "previousParts": ["previous-review"], "state": "suspended",
+      "hold": {"reason": "Awaiting review", "nextOwner": "reviewer", "recheck": "After resumption"},
+      "resources": [
+        {"path": "/sample/packages", "class": "packages", "filesystem": "disk-a", "shared": true},
+        {"path": "/sample/results", "class": "evidence", "filesystem": "disk-a", "shared": false}
+      ]
+    },
+    {
+      "id": "trial", "owner": "example-author",
+      "work": {"experiment": "example/project cold start"},
+      "revision": null, "branch": null, "checkout": null,
+      "previousParts": [], "state": "finished", "hold": null,
+      "resources": [
+        {"path": "/sample/packages", "class": "packages", "filesystem": "disk-a", "shared": true},
+        {"path": "/sample/build", "class": "build", "filesystem": "disk-b", "shared": false}
+      ]
+    }
+  ]
+}
