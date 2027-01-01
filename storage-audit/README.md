@@ -4,6 +4,10 @@ Before a large write, record who needs the resource and why. At handoff, say
 what remains, who will check it next and what would release the hold. Apply the
 same rule to a feature, a review and a ten-minute experiment.
 
+Before an expensive stage, [check the workstation profile and budget](CAPACITY.md).
+The separate `storage-capacity` command coordinates concurrent starts.
+`storage-audit` remains a read-only comparison of supplied snapshots.
+
 This first pass compares two local snapshots. It cannot grant permission to
 remove anything. It needs no credentials, Git commands or inspection of the
 paths named in the snapshots. Keep real inputs and detailed reports private.

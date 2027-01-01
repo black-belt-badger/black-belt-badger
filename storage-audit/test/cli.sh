@@ -19,3 +19,15 @@ test "$status" = 1
 status=0
 "$bin" --apply "${inputs[@]}" >/dev/null 2>&1 || status=$?
 test "$status" = 1
+
+# The companion must fail closed without local state, even in preview mode.
+capacity="$(dirname "$bin")/storage-capacity"
+for action in check reserve remaining; do
+  status=0
+  message=$(XDG_STATE_HOME=/dev/null "$capacity" "$action" "$sample/growth.json" 2>&1) || status=$?
+  test "$status" = 1
+  test "$message" = "storage-capacity I/O or probe failure, hold and inspect private state"
+done
+status=0
+"$capacity" --apply "$sample/growth.json" >/dev/null 2>&1 || status=$?
+test "$status" = 1

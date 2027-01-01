@@ -3,6 +3,7 @@ module Main (main) where
 
 import qualified Data.ByteString.Char8 as B
 import Data.List (isInfixOf)
+import qualified CapacitySpec
 import Storage.Audit (Report(..), audit)
 import Test.Hspec
 
@@ -24,6 +25,7 @@ main = do
       reject input = audit False reg input `shouldBe` Left "invalid inventory"
       badRegister input = audit False input inv `shouldBe` Left "invalid register"
   hspec $ do
+    CapacitySpec.spec
     describe "reconciliation" $ do
       it "matches the ranked example, counting the shared store once" $
         fmap (\r -> summary r ++ detail r) (audit False reg inv) `shouldBe` Right golden
