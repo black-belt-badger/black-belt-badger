@@ -1,5 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
-module Storage.Audit (Report(..), audit) where
+module Storage.Audit (Report(..), Status(..), audit, ownership) where
 
 import Data.Aeson (FromJSON)
 import Data.ByteString (ByteString)
@@ -40,6 +40,22 @@ mixed claims path = parent || child
     prefix = path <> "/"
     child = maybe False (T.isPrefixOf prefix . fst) (M.lookupGE prefix claims)
 
+-- Both the host audit and the per-run handoff must agree about attribution.
+ownership :: [Run] -> Root -> Status
+ownership runs = decide
+  where
+    aliases = M.fromList [(part,i) | Run i prev _ _ _ <- runs, part <- i:prev]
+    logical i = M.findWithDefault i i aliases
+    claims = declarations runs
+    decide (Root path _ owners)
+      | not (null cs) && mixed claims path = Disputed
+      | otherwise = classify cs (S.fromList (map logical owners))
+      where cs = M.findWithDefault [] path claims
+
+declarations :: [Run] -> M.Map Text Claims
+declarations runs = M.fromListWith (++)
+  [(p,[(i,k,fs,shared)]) | Run i _ _ _ rs <- runs, Claim p k fs shared <- rs]
+
 -- Public output is assembled only from fixed labels and measurements.
 audit :: Bool -> ByteString -> ByteString -> Either String Report
 audit warnings register inventory = do
@@ -47,8 +63,8 @@ audit warnings register inventory = do
   Inventory phases roots gaps <- decode "invalid inventory" inventory
   let aliases = M.fromList [(part,i) | Run i prev _ _ _ <- runs, part <- i:prev]
       logical i = M.findWithDefault i i aliases
-      claims = M.fromListWith (++)
-        [(p,[(i,k,fs,shared)]) | Run i _ _ _ rs <- runs, Claim p k fs shared <- rs]
+      claims = declarations runs
+      classifyRoot = ownership runs
       missing = M.keysSet claims S.\\ S.fromList [p | Root p _ _ <- roots]
       native = M.fromListWith (++) [(logical i,[phase]) | (i,phase) <- phases]
       states = M.unionWith (++) native
@@ -73,12 +89,10 @@ audit warnings register inventory = do
             ]]
       disks = M.fromList (zip (S.toAscList (S.fromList
         [f | Run _ _ _ _ rs <- runs, Claim _ _ (Just f) _ <- rs])) [1::Int ..])
-      describe index (Root path bytes owners) =
+      describe index root@(Root path bytes owners) =
         let cs = M.findWithDefault [] path claims
             observed = S.fromList (map logical owners)
-            status
-              | not (null cs) && mixed claims path = Disputed
-              | otherwise = classify cs observed
+            status = classifyRoot root
             linked = S.union observed (S.fromList [i | (i,_,_,_) <- cs])
             (kind,volume) = case cs of
               (_,k,fs,_):_ | status /= Disputed ->

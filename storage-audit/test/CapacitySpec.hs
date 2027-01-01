@@ -1,5 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
-module CapacitySpec (spec) where
+module CapacitySpec (spec, state, fixture) where
 
 import Control.Concurrent (threadDelay)
 import Control.Monad (forM_, void)

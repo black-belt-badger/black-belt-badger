@@ -1,0 +1,13 @@
+{
+  "type": "start", "agent": "codex", "host": "sample-host", "repo": "example/project",
+  "growth": {"scratch": {"bytes": 100, "inodes": 1}},
+  "run": {
+    "id": "trial", "owner": "sample-owner", "work": {"experiment": "inspect an example"},
+    "revision": null, "branch": null, "checkout": null,
+    "previousParts": [], "state": "active",
+    "hold": {"reason": "Experiment", "nextOwner": "sample-owner", "recheck": "Review the result"},
+    "resources": [
+      {"path": "/sample/private/trial", "class": "scratch", "filesystem": "uuid:sample-system", "shared": false}
+    ]
+  }
+}

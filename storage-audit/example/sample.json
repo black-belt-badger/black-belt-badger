@@ -1,0 +1,10 @@
+{
+  "mode": "audit", "runs": [{"id": "job", "phase": "finished"}],
+  "roots": [
+    {"path": "/sample/private/job", "bytes": 300, "owners": ["job"], "kind": "run scratch"},
+    {"path": "/sample/private/trial", "bytes": 90, "owners": [], "kind": "unassigned"},
+    {"path": "/sample/unrelated", "bytes": 10000, "owners": [], "kind": "unassigned"}
+  ],
+  "free_after": {"uuid:sample-system": 1700},
+  "unreadable_parts": [], "errors": [], "planned_bytes": 0, "removed_bytes": 0
+}
